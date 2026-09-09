@@ -1,0 +1,16 @@
+# The host venv is macOS/arm64 and would overwrite the one built in the image.
+.venv
+.env
+
+# Mounted as volumes at runtime, not baked into the image -- and the videos alone are
+# over a gigabyte of build context.
+Data
+Models
+runs
+uploads
+
+.git
+.DS_Store
+**/__pycache__
+**/*.pyc
+Notebook

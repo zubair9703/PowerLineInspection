@@ -1,0 +1,46 @@
+# The inspection application: one process running the API and the Temporal worker.
+#
+# Temporal and Postgres are deployed separately and are joined here rather than
+# redeclared: Temporal through its own network, Postgres through the host's published
+# port. Start them first, then:
+#   docker compose -f Deployment/docker-compose.yml up --build
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Deployment/Dockerfile
+    container_name: plinspection
+    environment:
+      TEMPORAL_ADDRESS: temporal:7233
+      POSTGRES_HOST: host.docker.internal
+      POSTGRES_PORT: "5433"
+      POSTGRES_DB: INSPECTION_DB
+      POSTGRES_USER: GEOKNO
+      POSTGRES_PASSWORD: GEOKNO@123
+      # Docker on macOS exposes no accelerator, so auto resolves to cpu here. On an
+      # NVIDIA host it resolves to cuda once the reservation below is uncommented.
+      INFERENCE_DEVICE: auto
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../Data:/app/Data:ro
+      - ../Models:/app/Models:ro
+      - ../uploads:/app/uploads
+      - ../runs:/app/runs
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - temporal-network
+    # NVIDIA hosts only -- does nothing on macOS, where the GPU is not passed through.
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+networks:
+  temporal-network:
+    external: true

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+/.venv/
+
+# Real configuration, holding the database credentials. .env.example is committed.
+# /.env
+
+# Model checkpoints: binaries trained outside the repo. Their location is configured
+# through TOWER_MODEL_PATH and PHASE_MODEL_PATH. Anchored, so Database/Models/ -- which
+# is source -- is not caught by it.
+/Models/
+
+# Input clips run to hundreds of megabytes each. Data/source/ is small and stays.
+/Data/Videos/
+
+# Produced at runtime: uploads posted to the API, and each run's artifacts -- the
+# annotated video, the telemetry cache, and the per-model detections.
+/uploads/
+/runs/
+/Notebook/
+/Data/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Editors and macOS
+.idea/
+.vscode/
+.DS_Store
+CLAUDE.md
