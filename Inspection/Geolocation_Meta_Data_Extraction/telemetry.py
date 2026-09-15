@@ -4,6 +4,19 @@ DJI writes one metadata sample per video frame. The samples are protobuf without
 schema, but the GPS submessage is unambiguous: field 6 carries latitude and longitude as
 radian doubles and altitude as millimetres. The atoms are walked directly here, so neither
 ffprobe nor exiftool is required.
+
+References:
+- ISO/IEC 14496-12, ISO base media file format -- the moov/trak/mdia/minf/stbl atom tree,
+  the stsz/stsc/stco/co64 sample tables and the 64-bit `size == 1` header form walked below.
+- Apple, QuickTime File Format Specification, "Movie Atoms" -- the freely readable
+  description of those same sample tables:
+  https://developer.apple.com/library/archive/documentation/QuickTime/QTFF/QTFFChap2/qtff2.html
+- Registered box and handler types, including the `meta` handler this track carries:
+  https://mp4ra.org/
+- Protocol Buffers encoding -- the varints and wire types read in `_varint` and `_fields`:
+  https://protobuf.dev/programming-guides/encoding/
+- The DJI `djmd` payload itself has no published schema. Field 6.4/6.5/6.6 is read off this
+  firmware's own files, which is why `_sample_fix` range-checks what it decodes.
 """
 
 import math

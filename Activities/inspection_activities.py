@@ -10,12 +10,14 @@ from pathlib import Path
 from temporalio import activity
 from temporalio.exceptions import ApplicationError
 
+import settings
 from Database.Services import InspectionService
 from Database.session import session_scope
 from Inspection.Geolocation_Meta_Data_Extraction.geodesy import read_source
 from Inspection.Geolocation_Meta_Data_Extraction.pose import CameraTrack
 from Inspection.Geolocation_Meta_Data_Extraction.telemetry import load_camera_track
 from Inspection.Inferencing.pipeline import probe_video as probe
+from Inspection.Model.loader import resolve_device
 
 from .dto import PersistParams, RunStarted, TelemetryParams
 from .paths import require_file, run_directory
@@ -23,9 +25,15 @@ from .paths import require_file, run_directory
 
 @activity.defn
 def mark_running(params: RunStarted) -> None:
+    """Open the run, recording the device it will be inferred on.
+
+    Resolved here rather than passed in, so the row names the real device from the start
+    instead of the word "auto".
+    """
     with session_scope() as session:
         InspectionService(session).mark_running(
-            params.inspection_id, params.workflow_id, params.run_id, params.device)
+            params.inspection_id, params.workflow_id, params.run_id,
+            resolve_device(settings.INFERENCE_DEVICE))
 
 
 @activity.defn

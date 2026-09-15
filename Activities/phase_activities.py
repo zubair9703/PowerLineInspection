@@ -21,7 +21,7 @@ def detect_phases(params: PhaseDetectionParams) -> dict:
     require_file(params.video_path, "video not found")
     require_file(params.tower_detections_path, "tower detections not found")
 
-    device = resolve_device(params.device)
+    device = resolve_device(settings.INFERENCE_DEVICE)
     model = load_model(settings.PHASE_MODEL_PATH)
     config = PipelineConfig(max_frames=params.max_frames)
     detections_path = run_directory(params.inspection_id, params.video_path) / "phases.jsonl"

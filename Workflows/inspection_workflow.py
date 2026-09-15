@@ -42,11 +42,10 @@ class InspectionWorkflow:
     @workflow.run
     async def run(self, request: InspectionRequest) -> InspectionResult:
         info = workflow.info()
-        device = request.device or "auto"
         try:
             await workflow.execute_activity(
                 activities.mark_running,
-                RunStarted(request.inspection_id, info.workflow_id, info.run_id, device),
+                RunStarted(request.inspection_id, info.workflow_id, info.run_id),
                 start_to_close_timeout=timedelta(minutes=1), retry_policy=SHORT)
 
             properties = await workflow.execute_activity(
@@ -62,7 +61,7 @@ class InspectionWorkflow:
 
             towers = await workflow.execute_child_workflow(
                 TowerDetectionWorkflow.run,
-                TowerDetectionParams(request.inspection_id, request.video_path, device,
+                TowerDetectionParams(request.inspection_id, request.video_path,
                                      request.max_frames),
                 id=f"{info.workflow_id}-towers")
 
@@ -70,7 +69,7 @@ class InspectionWorkflow:
             phases = await workflow.execute_child_workflow(
                 PhaseDetectionWorkflow.run,
                 PhaseDetectionParams(request.inspection_id, request.video_path,
-                                     towers["detections_path"], device, request.max_frames),
+                                     towers["detections_path"], request.max_frames),
                 id=f"{info.workflow_id}-phases")
 
             annotation = await workflow.execute_activity(

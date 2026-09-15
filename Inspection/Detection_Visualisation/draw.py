@@ -3,6 +3,14 @@
 Both models predict a single class with id 0, so Ultralytics would colour them
 identically. Drawing by hand keeps the two stages visually distinct and lets each phase
 keypoint carry its own colour and label.
+
+References:
+- OpenCV drawing functions -- `rectangle`, `putText`, `getTextSize`, `circle` and the
+  LINE_AA flag: https://docs.opencv.org/4.x/d6/d6e/group__imgproc__draw.html
+- Ultralytics plots by class id, so two single-class models would both draw as class 0:
+  https://docs.ultralytics.com/modes/predict/
+- Phase colours follow the IEC 60446 / BS 7671 red-yellow-blue convention for the three
+  line conductors of a three-phase circuit.
 """
 
 import cv2

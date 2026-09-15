@@ -43,34 +43,17 @@ async def _save_upload(upload, suffixes, kind):
     return target
 
 
-def _existing_video(video_path):
-    """A path already on the server, taken as relative to the video directory."""
-    path = Path(video_path)
-    if not path.is_absolute():
-        path = settings.VIDEO_DIR / path
-    if not path.exists():
-        raise HTTPException(status_code=404, detail=f"video not found: {path}")
-    return path
+async def _save_source(upload):
+    """Save the uploaded source location, and parse it before anything else runs.
 
-
-async def _resolve_source(upload, source_path):
-    """The source location: uploaded, named on the server, or the configured default.
-
-    Whichever it is, it is parsed here. A source that is not a GeoJSON point costs the
-    whole clip to discover otherwise, and only once the workflow is already running.
+    A source that is not a GeoJSON point costs the whole clip to discover otherwise, and
+    only once the workflow is already running.
     """
-    if upload is not None:
-        path = await _save_upload(upload, SOURCE_SUFFIXES, "source location")
-    else:
-        path = Path(source_path or settings.SOURCE_GEOJSON)
-        if not path.exists():
-            raise HTTPException(status_code=404, detail=f"source location not found: {path}")
-
+    path = await _save_upload(upload, SOURCE_SUFFIXES, "source location")
     try:
         read_source(path)
     except Exception as exc:
-        if upload is not None:
-            path.unlink(missing_ok=True)
+        path.unlink(missing_ok=True)
         raise HTTPException(
             status_code=400,
             detail=f"source location is not a GeoJSON point feature: {exc}") from exc
@@ -78,36 +61,22 @@ async def _resolve_source(upload, source_path):
 
 
 @router.post("", response_model=InspectionStarted, status_code=201)
-async def start_inspection(file: UploadFile | None = File(None),
-                           source_location: UploadFile | None = File(None),
-                           video_path: str | None = Form(None),
-                           source_geojson_path: str | None = Form(None),
+async def start_inspection(file: UploadFile = File(...),
+                           source_location: UploadFile = File(...),
                            max_frames: int | None = Form(None),
-                           device: str | None = Form(None),
                            session=Depends(get_session)):
-    """Start an inspection from an uploaded video and source location.
+    """Start an inspection from an uploaded video and an uploaded source location.
 
-    Either half may instead name a file already on the server; the source location falls
-    back to the configured default when neither is given.
+    Both are uploads. The API holds no library of its own to name a file in, so nothing
+    here is resolved against a server-side directory.
     """
-    if (file is None) == (video_path is None):
-        raise HTTPException(
-            status_code=400,
-            detail="provide either a video file or a video_path, not both and not neither")
-    if source_location is not None and source_geojson_path is not None:
-        raise HTTPException(
-            status_code=400,
-            detail="provide either a source_location file or a source_geojson_path, not both")
-
     # The source is small and is parsed up front, so a bad one fails before a large
     # video is written to disk.
-    source = await _resolve_source(source_location, source_geojson_path)
+    source = await _save_source(source_location)
     try:
-        video = (await _save_upload(file, VIDEO_SUFFIXES, "video") if file is not None
-                 else _existing_video(video_path))
+        video = await _save_upload(file, VIDEO_SUFFIXES, "video")
     except HTTPException:
-        if source_location is not None:
-            source.unlink(missing_ok=True)   # do not leave the upload behind
+        source.unlink(missing_ok=True)   # do not leave the upload behind
         raise
 
     service = InspectionService(session)
@@ -121,8 +90,7 @@ async def start_inspection(file: UploadFile | None = File(None),
         InspectionRequest(inspection_id=inspection.id,
                           video_path=str(video),
                           source_geojson_path=str(source),
-                          max_frames=max_frames,
-                          device=device),
+                          max_frames=max_frames),
         id=workflow_id,
         task_queue=settings.TEMPORAL_TASK_QUEUE)
 

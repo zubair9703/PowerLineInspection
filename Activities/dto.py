@@ -19,7 +19,6 @@ class InspectionRequest:
     video_path: str
     source_geojson_path: str
     max_frames: int | None = None
-    device: str | None = None
 
 
 @dataclass
@@ -27,7 +26,6 @@ class RunStarted:
     inspection_id: int
     workflow_id: str
     run_id: str
-    device: str
 
 
 @dataclass
@@ -42,7 +40,6 @@ class TelemetryParams:
 class TowerDetectionParams:
     inspection_id: int
     video_path: str
-    device: str
     max_frames: int | None = None
 
 
@@ -51,7 +48,6 @@ class PhaseDetectionParams:
     inspection_id: int
     video_path: str
     tower_detections_path: str
-    device: str
     max_frames: int | None = None
 
 

@@ -3,6 +3,16 @@
 Stage 1 finds towers. Stage 2 finds circuits and their three phase keypoints, keyed off
 the stage-1 boxes in one of two modes: a full-frame pose pass gated to the tower boxes,
 or a cascade of one pass per tower crop.
+
+References:
+- Ultralytics pose task -- `result.keypoints.data` is (n, k, 3) of (x, y, score), the layout
+  `unpack` assumes: https://docs.ultralytics.com/tasks/pose/
+- Ultralytics predict mode -- the `conf`, `device` and `verbose` arguments, and the
+  `boxes.xyxy` / `boxes.conf` result fields: https://docs.ultralytics.com/modes/predict/
+- Running a second model over the first model's crops is the usual two-stage cascade:
+  propose regions, then classify or refine within each. Girshick et al., "Rich feature
+  hierarchies for accurate object detection and semantic segmentation", CVPR 2014:
+  https://arxiv.org/abs/1311.2524
 """
 
 import numpy as np

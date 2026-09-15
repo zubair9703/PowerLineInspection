@@ -2,6 +2,18 @@
 
 Points are plain GeoJSON Point features in CRS84 (lon, lat[, altitude]), read with
 `json` so no GIS dependency is needed.
+
+References:
+- RFC 7946, The GeoJSON Format -- FeatureCollection/Feature/Point, and the CRS84
+  lon-lat-altitude coordinate order `read_points` relies on:
+  https://datatracker.ietf.org/doc/html/rfc7946
+- Haversine distance and initial great-circle bearing, in the forms coded here:
+  https://www.movable-type.co.uk/scripts/latlong.html
+  (Sinnott, R. W., "Virtues of the Haversine", Sky and Telescope 68(2), 1984, p. 159.)
+- EARTH_R is the IUGG mean radius R1 = (2a + b) / 3 = 6371008.77 m of the WGS 84 ellipsoid
+  (a = 6378137 m, 1/f = 298.257223563). Treating the earth as a sphere of that radius costs
+  up to about 0.5 percent in distance, which is well inside what a GPS fix and a HUD arrow
+  need: https://epsg.io/4326
 """
 
 import json

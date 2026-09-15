@@ -24,7 +24,6 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ../Data:/app/Data:ro
       - ../Models:/app/Models:ro
       - ../uploads:/app/uploads
       - ../runs:/app/runs

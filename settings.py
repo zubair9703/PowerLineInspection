@@ -29,11 +29,8 @@ INFERENCE_DEVICE = os.getenv("INFERENCE_DEVICE", "auto")
 TOWER_MODEL_PATH = _path("TOWER_MODEL_PATH", "Models/Tower/best_tower_detection.pt")
 PHASE_MODEL_PATH = _path("PHASE_MODEL_PATH", "Models/CircuitsPhases/best_88B_99P.pt")
 
-# Data and artifacts
-SOURCE_GEOJSON = _path("SOURCE_GEOJSON", "Data/source/source_location.geojson")
-VIDEO_DIR = _path("VIDEO_DIR", "Data/Videos")
-# Videos posted to the API land here. Separate from Data/, which holds curated input and
-# is mounted read-only in the container.
+# Data and artifacts. The video and the source location arrive as uploads, so the only
+# input directory is the one they are written to.
 UPLOAD_DIR = _path("UPLOAD_DIR", "uploads")
 RUNS_DIR = _path("RUNS_DIR", "runs")
 MARKER_ICON = _path("MARKER_ICON", "assets/leaflet/marker-icon-2x.png")

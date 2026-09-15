@@ -4,6 +4,17 @@ The compass is a plan view -- the needle sits at -yaw, so it keeps pointing at t
 while the camera turns. The source rides the frame border, tilted so its point aims along
 the bearing to the source: placing it on the source's exact pixel would need a focal
 length and a gimbal tilt, neither of which is a location.
+
+References:
+- Leaflet's default marker icon is 25x41 with `iconAnchor` at (12, 41) -- the bottom-centre
+  point of the teardrop, which is the anchor `draw_marker` reproduces:
+  https://leafletjs.com/reference.html#icon
+- folium ships that Leaflet marker as its default icon, and is where the marker asset and
+  the #2A81CB blue come from: https://python-visualization.github.io/folium/
+- OpenCV drawing and geometry used here -- `ellipse2Poly`, `fillPoly`, `warpAffine`,
+  `GaussianBlur`, `dilate`, `addWeighted`: https://docs.opencv.org/4.x/
+- `cv2.fillPoly` has no antialiased fill, so the silhouette is rasterised at 4x and averaged
+  down with INTER_AREA -- area sampling, the standard supersampling antialias.
 """
 
 import math

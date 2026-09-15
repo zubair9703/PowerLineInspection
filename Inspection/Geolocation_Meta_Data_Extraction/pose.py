@@ -5,6 +5,12 @@ With no surveyed tower coordinates there is nothing to point at, so the heading 
 aircraft's course over ground, measured across `course_window` frames of its own track.
 Course is not gaze: on an inspection flight the drone often strafes sideways while the
 gimbal stays locked on a tower. The HUD therefore reads TRK, not HDG.
+
+References:
+- ICAO Annex 2, Rules of the Air, Definitions -- the terms this module keeps apart: "track",
+  the projection of the aircraft's path on the ground, against "heading", the direction its
+  longitudinal axis points.
+- Distances and bearings come from `geodesy`, which cites the great-circle formulae used.
 """
 
 from .geodesy import bearing_deg, haversine_m, wrap180

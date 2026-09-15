@@ -20,7 +20,7 @@ def detect_towers(params: TowerDetectionParams) -> dict:
     """
     require_file(params.video_path, "video not found")
 
-    device = resolve_device(params.device)
+    device = resolve_device(settings.INFERENCE_DEVICE)
     model = load_model(settings.TOWER_MODEL_PATH)
     config = PipelineConfig(max_frames=params.max_frames)
     detections_path = run_directory(params.inspection_id, params.video_path) / "towers.jsonl"

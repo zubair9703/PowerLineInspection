@@ -2,6 +2,12 @@
 
 Checkpoints are cached at module level so a long-lived worker loads each one once
 rather than on every activity.
+
+References:
+- Ultralytics YOLO, the `YOLO(weights)` entry point cached here:
+  https://docs.ultralytics.com/modes/predict/
+- torch.cuda.is_available and torch.backends.mps.is_available, and what the MPS backend
+  covers on Apple silicon: https://pytorch.org/docs/stable/notes/mps.html
 """
 
 import torch

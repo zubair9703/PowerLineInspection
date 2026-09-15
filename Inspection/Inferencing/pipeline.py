@@ -4,6 +4,13 @@ Each model gets a pass of its own so it can be run as a separate activity. A pas
 decodes the clip itself and streams its per-frame results to a JSONL file rather than
 accumulating them in memory -- a full clip is ~1900 records. Frames are keyed by index,
 so the later passes line their results up with the earlier ones.
+
+References:
+- OpenCV videoio -- VideoCapture, VideoWriter and the CAP_PROP_* properties read in
+  `probe_video`: https://docs.opencv.org/4.x/dd/de7/group__videoio.html
+- `mp4v` is the MPEG-4 Part 2 FourCC handed to `VideoWriter_fourcc`; the codes are
+  registered at https://fourcc.org/codecs.php
+- JSON Lines, the one-record-per-line format each pass streams to: https://jsonlines.org/
 """
 
 import json

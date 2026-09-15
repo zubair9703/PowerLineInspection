@@ -1,4 +1,4 @@
-"""Environment checks for a local run: Temporal, Postgres, models, data and device.
+"""Environment checks for a local run: Temporal, Postgres, models and device.
 
 Run before starting the worker to get one pass/fail line per prerequisite instead of a
 stack trace halfway through an inspection.
@@ -58,15 +58,6 @@ def check_models():
             record(label, False, f"missing: {path}")
 
 
-def check_source():
-    from Inspection.Geolocation_Meta_Data_Extraction.geodesy import read_source
-    try:
-        name, lon, lat, _ = read_source(settings.SOURCE_GEOJSON)
-        record("source location", True, f"{name} at {lat:.6f}, {lon:.6f}")
-    except Exception as exc:
-        record("source location", False, f"{settings.SOURCE_GEOJSON}: {exc}")
-
-
 def check_device():
     import torch
 
@@ -93,17 +84,10 @@ def check_video_writer():
                f"mp4v writer produced {path.stat().st_size} bytes")
 
 
-def check_videos():
-    videos = sorted(Path(settings.VIDEO_DIR).glob("*.MP4")) if Path(settings.VIDEO_DIR).exists() else []
-    record("videos", bool(videos), f"{len(videos)} clip(s) in {settings.VIDEO_DIR}")
-
-
 def main():
     check_temporal()
     check_postgres()
     check_models()
-    check_source()
-    check_videos()
     check_device()
     check_video_writer()
     failed = [name for name, ok, _ in RESULTS if not ok]

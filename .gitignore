@@ -9,7 +9,7 @@ __pycache__/
 # Model checkpoints: binaries trained outside the repo. Their location is configured
 # through TOWER_MODEL_PATH and PHASE_MODEL_PATH. Anchored, so Database/Models/ -- which
 # is source -- is not caught by it.
-/Models/
+# /Models/
 
 # Input clips run to hundreds of megabytes each. Data/source/ is small and stays.
 /Data/Videos/

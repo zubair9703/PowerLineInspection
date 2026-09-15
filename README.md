@@ -28,8 +28,8 @@ uv run python -m Docker_Sanity.check_environment
 ```
 
 The sanity check must be green before starting the worker; it verifies Temporal,
-PostgreSQL and its schema, both model files, the source location, the resolved inference
-device, and that an mp4v writer can actually be opened.
+PostgreSQL and its schema, both model files, the resolved inference device, and that an
+mp4v writer can actually be opened.
 
 ## Running
 
@@ -55,25 +55,19 @@ curl localhost:8000/inspections/1
 curl 'localhost:8000/inspections/1/frames?limit=5'
 ```
 
-The request is a multipart form carrying the two inputs an inspection needs:
+The request is a multipart form carrying the two inputs an inspection needs. Both are
+uploads: the API keeps no library of its own, so there is no server-side path to name.
 
 | Field | Meaning |
 | --- | --- |
-| `file` | the video, uploaded. Streamed to `uploads/` in chunks, so clip size is never held in memory |
-| `video_path` | instead of `file`: a clip already on the server, relative to `Data/Videos` unless absolute |
-| `source_location` | the source as a GeoJSON point, uploaded. Parsed on arrival, so a bad one fails immediately rather than after a clip has been processed |
-| `source_geojson_path` | instead of `source_location`: a GeoJSON already on the server |
+| `file` | required. The video. Streamed to `uploads/` in chunks, so clip size is never held in memory |
+| `source_location` | required. The source as a GeoJSON point. Parsed on arrival, so a bad one fails immediately rather than after a clip has been processed |
 | `max_frames` | optional, the whole clip by default |
-| `device` | optional, overrides `INFERENCE_DEVICE` for this run |
-
-Exactly one of `file` and `video_path` is required. The source location is optional in
-both forms and falls back to `SOURCE_GEOJSON` from the environment; supplying both forms
-of it is rejected.
 
 Progress is visible in the Temporal UI at http://localhost:8080.
 
-Uploaded videos and source files are kept in `uploads/`, named with a random prefix so
-two files of the same name cannot collide. Artifacts land in `runs/<id>_<clip>/`: the
+Both uploads are kept in `uploads/`, named with a random prefix so two files of the same
+name cannot collide. Artifacts land in `runs/<id>_<clip>/`: the
 annotated MP4, the cached telemetry track, each model's own detections
 (`towers.jsonl`, `phases.jsonl`), and the merged per-frame detections
 (`detections.jsonl`). PostgreSQL stores the run summary and one row per frame; the paths
@@ -96,9 +90,10 @@ retried, re-run or replaced without touching the other.
 
 ## Inference device
 
-`INFERENCE_DEVICE` accepts `auto` (the default), `cuda`, `mps` or `cpu`. `auto` resolves
-`cuda -> mps -> cpu` by availability, so the same code runs on an NVIDIA host, on Apple
-silicon, and in a container. Docker on macOS exposes no accelerator, so a container here
+`INFERENCE_DEVICE` accepts `auto` (the default), `cuda`, `mps` or `cpu`, and applies to
+every run -- it is not settable per request. `auto` resolves `cuda -> mps -> cpu` by
+availability, so the same code runs on an NVIDIA host, on Apple silicon, and in a
+container. Docker on macOS exposes no accelerator, so a container here
 always resolves to `cpu`; on an NVIDIA host, uncomment the GPU reservation in
 `Deployment/docker-compose.yml` and build with
 `--build-arg TORCH_INDEX_URL=https://download.pytorch.org/whl/cu124`.
@@ -121,3 +116,45 @@ uv run alembic revision --autogenerate -m "what changed"
 uv run alembic upgrade head
 uv run alembic check          # confirms models and migrations agree
 ```
+
+## References
+
+The specifications, algorithms and libraries the code leans on. Each module repeats the
+entries that apply to it in its own docstring, next to the code that uses them.
+
+### Formats and specifications
+
+| Used in | Reference |
+| --- | --- |
+| `Inspection/Geolocation_Meta_Data_Extraction/telemetry.py` | ISO/IEC 14496-12, ISO base media file format -- the `moov/trak/mdia/minf/stbl` atom tree and the `stsz`/`stsc`/`stco`/`co64` sample tables the MP4 parser walks |
+| same | Apple, [QuickTime File Format Specification, Movie Atoms](https://developer.apple.com/library/archive/documentation/QuickTime/QTFF/QTFFChap2/qtff2.html) -- the freely readable description of those tables |
+| same | [MP4RA](https://mp4ra.org/) -- registered box and handler types, including the `meta` handler that marks the timed-metadata track |
+| same | [Protocol Buffers encoding](https://protobuf.dev/programming-guides/encoding/) -- varints and wire types, used to read the DJI `djmd` samples. DJI publishes no schema for that payload; the GPS field numbers were identified from this firmware's own files |
+| `Inspection/Geolocation_Meta_Data_Extraction/geodesy.py` | [RFC 7946, The GeoJSON Format](https://datatracker.ietf.org/doc/html/rfc7946) -- the source point file, and its CRS84 lon-lat-altitude coordinate order |
+| `Inspection/Inferencing/pipeline.py` | [JSON Lines](https://jsonlines.org/) -- the one-record-per-line format each pass streams its detections to |
+| same | [FourCC codes](https://fourcc.org/codecs.php) -- `mp4v`, the MPEG-4 Part 2 code handed to `cv2.VideoWriter` |
+
+### Algorithms
+
+| Used in | Reference |
+| --- | --- |
+| `geodesy.haversine_m`, `geodesy.bearing_deg` | [Movable Type, Calculate distance, bearing and more between latitude/longitude points](https://www.movable-type.co.uk/scripts/latlong.html) -- the haversine and initial-bearing formulae in the forms coded here. Sinnott, R. W., "Virtues of the Haversine", *Sky and Telescope* 68(2), 1984, p. 159 |
+| `geodesy.EARTH_R` | IUGG mean radius R1 = (2a + b) / 3 = 6371008.77 m for the [WGS 84 ellipsoid](https://epsg.io/4326) (a = 6378137 m, 1/f = 298.257223563). The spherical approximation costs up to about 0.5 percent in distance |
+| `Inspection/Geolocation_Meta_Data_Extraction/pose.py` | ICAO Annex 2, Rules of the Air, Definitions -- "track" (path over the ground) against "heading" (where the airframe points), the distinction behind the HUD's TRK label |
+| `Inspection/Inferencing/detector.py` | Two-stage cascade: propose regions, then run a second model within each. Girshick et al., ["Rich feature hierarchies for accurate object detection and semantic segmentation"](https://arxiv.org/abs/1311.2524), CVPR 2014 |
+| `Inspection/Detection_Visualisation/hud.py` | [Leaflet `Icon`](https://leafletjs.com/reference.html#icon) -- the default marker is 25x41 with `iconAnchor` at (12, 41), the bottom-centre tip the HUD reproduces. The marker asset and its #2A81CB blue come from [folium](https://python-visualization.github.io/folium/) |
+| same | Supersampled area antialiasing -- the pin silhouette is rasterised at 4x and averaged down with `INTER_AREA`, because `cv2.fillPoly` has no antialiased fill |
+| `Inspection/Detection_Visualisation/draw.py` | IEC 60446 / BS 7671 -- the red, yellow, blue convention for the three line conductors, followed by the phase keypoint colours |
+
+### Libraries
+
+| Used in | Reference |
+| --- | --- |
+| `Server/` | [FastAPI](https://fastapi.tiangolo.com/tutorial/request-files/) -- routing, and the multipart upload handling the inspection endpoint uses |
+| `Workflows/`, `Activities/`, `Worker/` | [Temporal Python SDK](https://docs.temporal.io/develop/python/) and [workflow determinism](https://docs.temporal.io/workflows). Activities heartbeat through the `on_progress` callbacks the pipeline passes ([heartbeating](https://docs.temporal.io/develop/python/core-application#activity-heartbeat)) |
+| `Database/` | [SQLAlchemy 2.0 ORM](https://docs.sqlalchemy.org/en/20/orm/) and [psycopg 3](https://www.psycopg.org/psycopg3/docs/) |
+| `Migration/` | [Alembic autogenerate](https://alembic.sqlalchemy.org/en/latest/autogenerate.html) |
+| `Inspection/Model/loader.py` | [PyTorch](https://pytorch.org/docs/stable/index.html), and the [MPS backend](https://pytorch.org/docs/stable/notes/mps.html) behind the `cuda -> mps -> cpu` resolution |
+| `Inspection/Inferencing/` | Ultralytics [predict mode](https://docs.ultralytics.com/modes/predict/) and the [pose task](https://docs.ultralytics.com/tasks/pose/), whose `keypoints.data` is the (n, k, 3) array of (x, y, score) the detector unpacks |
+| `Inspection/Inferencing/pipeline.py`, `Inspection/Detection_Visualisation/` | [OpenCV videoio](https://docs.opencv.org/4.x/dd/de7/group__videoio.html) and [drawing functions](https://docs.opencv.org/4.x/d6/d6e/group__imgproc__draw.html) |
+| `Inspection/Inferencing/detector.py` | [NumPy broadcasting](https://numpy.org/doc/stable/user/basics.broadcasting.html) -- how `centers_inside` tests every box against every tower box at once |
