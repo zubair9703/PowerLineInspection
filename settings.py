@@ -33,6 +33,10 @@ INPUT_DIR = _path("INPUT_DIR", "input")
 OUTPUT_DIR = _path("OUTPUT_DIR", "output")
 RUNS_DIR = _path("RUNS_DIR", "runs")
 
+# The names of the model and knowledge folders, both under INPUT_DIR and under S3_PATH.
+MODELS_FOLDER = os.getenv("MODEL", "Models")
+KNOWLEDGE_FOLDER = os.getenv("KNOWLEDGE", "knowledge")
+
 # S3: the bucket and folder the backend works under, as s3://bucket/folder, and the keys
 # to read it with. The model weights and knowledge packs are downloaded from there when
 # they are not in INPUT_DIR. Datasets are still read from a local folder.
@@ -42,21 +46,26 @@ AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
 
 # Inference
 INFERENCE_DEVICE = os.getenv("INFERENCE_DEVICE", "auto")
-TOWER_MODEL_PATH = _path("TOWER_MODEL_PATH", INPUT_DIR / "Models/Tower/best_tower_detection.pt")
-PHASE_MODEL_PATH = _path("PHASE_MODEL_PATH", INPUT_DIR / "Models/CircuitsPhases/best_88B_99P.pt")
+TOWER_MODEL_PATH = _path("TOWER_MODEL_PATH",
+                         INPUT_DIR / MODELS_FOLDER / "Tower/best_tower_detection.pt")
+PHASE_MODEL_PATH = _path("PHASE_MODEL_PATH",
+                         INPUT_DIR / MODELS_FOLDER / "CircuitsPhases/best_88B_99P.pt")
 
 # Component detection on images. Its vision model is hosted by OpenAI: every image run
 # sends the image there and is billed, so it stays off until switched on here, and it
 # needs OPENAI_API_KEY in the environment.
 COMPONENT_DETECTION_ENABLED = os.getenv("COMPONENT_DETECTION_ENABLED", "false").lower() == "true"
-COMPONENT_MODEL_PATH = _path("COMPONENT_MODEL_PATH", INPUT_DIR / "Models/Component/components.pt")
-COMPONENT_KNOWLEDGE_DIR = _path("COMPONENT_KNOWLEDGE_DIR", INPUT_DIR / "knowledge/components")
+COMPONENT_MODEL_PATH = _path("COMPONENT_MODEL_PATH",
+                             INPUT_DIR / MODELS_FOLDER / "Component/components.pt")
+COMPONENT_KNOWLEDGE_DIR = _path("COMPONENT_KNOWLEDGE_DIR",
+                                INPUT_DIR / KNOWLEDGE_FOLDER / "components")
 
 # Earth-peak detection on the image of the tower. The same OpenAI vision model locates the
 # peaks, so it is billed too and stays off until switched on; it needs OPENAI_API_KEY.
 EARTH_PEAK_DETECTION_ENABLED = os.getenv("EARTH_PEAK_DETECTION_ENABLED",
                                          "false").lower() == "true"
-EARTH_PEAK_KNOWLEDGE_DIR = _path("EARTH_PEAK_KNOWLEDGE_DIR", INPUT_DIR / "knowledge/earth_peak")
+EARTH_PEAK_KNOWLEDGE_DIR = _path("EARTH_PEAK_KNOWLEDGE_DIR",
+                                 INPUT_DIR / KNOWLEDGE_FOLDER / "earth_peak")
 
 # API
 API_HOST = os.getenv("API_HOST", "0.0.0.0")

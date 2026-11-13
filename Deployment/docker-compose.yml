@@ -4,6 +4,10 @@
 # redeclared: Temporal through its own network, Postgres through the host's published
 # port. Start them first, then:
 #   docker compose -f Deployment/docker-compose.yml up --build
+#
+# The settings come from the project's .env: the S3 path and keys, the OpenAI key and
+# the switches for component and earth-peak detection. The values set under
+# `environment` below take their place where the container differs from the host.
 
 services:
   app:
@@ -11,6 +15,8 @@ services:
       context: ..
       dockerfile: Deployment/Dockerfile
     container_name: plinspection
+    env_file:
+      - ../.env
     environment:
       TEMPORAL_ADDRESS: temporal:7233
       POSTGRES_HOST: host.docker.internal

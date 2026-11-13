@@ -50,7 +50,8 @@ async def run_worker():
     task queue until cancelled."""
     downloaded = ensure_input_folders(settings.INPUT_DIR, settings.S3_PATH,
                                       settings.AWS_ACCESS_KEY_ID,
-                                      settings.AWS_SECRET_ACCESS_KEY)
+                                      settings.AWS_SECRET_ACCESS_KEY,
+                                      (settings.MODELS_FOLDER, settings.KNOWLEDGE_FOLDER))
     if downloaded:
         print(f"downloaded from S3: {', '.join(downloaded)}")
 

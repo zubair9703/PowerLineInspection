@@ -82,19 +82,21 @@ def download_files(client, bucket, prefix, names, directory):
                 "list it.") from exc
 
 
-def ensure_input_folders(input_dir, s3_path, access_key_id, secret_access_key):
+def ensure_input_folders(input_dir, s3_path, access_key_id, secret_access_key,
+                         folders=FOLDERS):
     """Make sure the model and knowledge folders are in `input_dir`.
 
-    A folder that exists and holds files is used. A missing one is downloaded from
-    `s3_path` (s3://bucket/folder) with the given access key ID and secret key. Returns
-    the names of the folders that were downloaded.
+    `folders` are their names, the same under `input_dir` and under `s3_path`. A folder
+    that exists and holds files is used. A missing one is downloaded from `s3_path`
+    (s3://bucket/folder) with the given access key ID and secret key. Returns the names
+    of the folders that were downloaded.
 
     Raises ValueError when a folder is missing and the S3 path or the keys are not set,
     FileNotFoundError when S3 holds nothing for it, and PermissionError when S3 refuses
     to hand a file over.
     """
     downloaded = []
-    for name in FOLDERS:
+    for name in folders:
         folder = Path(input_dir) / name
         if folder.is_dir() and any(path.is_file() for path in folder.rglob("*")):
             continue
