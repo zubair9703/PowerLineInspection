@@ -1,0 +1,147 @@
+{
+  "name": "powerline_components",
+  "version": "powerline-source-labels-v1",
+  "classes": [
+    {
+      "id": 0,
+      "key": "arcing_horns",
+      "name": "Arcing horns",
+      "definition": "Visible horn-shaped protective electrodes at an insulator assembly. Box each distinguishable horn; do not include the complete insulator string.",
+      "aliases": [],
+      "appearance_notes": [
+        "Appears as paired round loops at suspension caps, straight or bent rods with a ball tip, and long S-curved or angular rods running along a string.",
+        "On tension assemblies the horn is often a thin bent rod near the yoke plate and can resemble lattice at a distance. Box the horn only."
+      ],
+      "example_images": [],
+      "coco_id": 0,
+      "yolo_id": 0
+    },
+    {
+      "id": 1,
+      "key": "conductor_perfect",
+      "name": "Conductor - Perfect",
+      "definition": "A visible overhead current-carrying conductor segment without visible damage. Box each distinct visible span; do not merge parallel conductors. Perfect means visually intact in this image, not a certified condition.",
+      "aliases": [],
+      "appearance_notes": [
+        "Spans often run the full width of the photo, so the box may be very wide and shallow.",
+        "Bundled conductors appear as close parallel pairs, usually with dampers hanging from them. Thin spans can be nearly invisible against ground or vegetation."
+      ],
+      "example_images": [],
+      "coco_id": 1,
+      "yolo_id": 1
+    },
+    {
+      "id": 2,
+      "key": "corona_ring",
+      "name": "Coronary Ring",
+      "definition": "A visible metallic corona or grading ring around an insulator termination. Preserve the existing class spelling; bound the ring itself.",
+      "aliases": [],
+      "appearance_notes": [
+        "Elongated racetrack ovals on tension assemblies; round or oval loops around suspension hardware when seen from the front.",
+        "Often partly hidden behind insulator discs or tower lattice, and two rings frequently overlap. Give each ring its own box. Labeled examples exist only at 400 kV."
+      ],
+      "example_images": [],
+      "coco_id": 2,
+      "yolo_id": 2
+    },
+    {
+      "id": 3,
+      "key": "cotter_pin",
+      "name": "Cotter pin",
+      "definition": "A visibly present split retaining pin in a fastening assembly. Require sufficient image detail to distinguish the pin from neighboring hardware.",
+      "aliases": [],
+      "appearance_notes": [
+        "Very small: 23 to 73 pixels in the labeled data. Look for a thin curled tail or loop just below a nut on the shackle bolt.",
+        "Labeled only at one 400 kV site, so other hardware types may look different."
+      ],
+      "example_images": [],
+      "coco_id": 3,
+      "yolo_id": 3
+    },
+    {
+      "id": 4,
+      "key": "cotter_pin_missing",
+      "name": "Cotter pin missing",
+      "definition": "A clearly visible empty mounting hole or retaining-pin attachment location where a cotter pin is expected. Box that location, not an imagined pin. Occlusion, blur, or an unseen side is uncertainty requiring review, not evidence of absence.",
+      "aliases": [
+        "Cotter ping missing"
+      ],
+      "appearance_notes": [
+        "Only three labeled examples exist, all about 30 pixels and from one site. Treat them as weak guidance and do not label absence from blur or shadow."
+      ],
+      "example_images": [],
+      "coco_id": 4,
+      "yolo_id": 4
+    },
+    {
+      "id": 5,
+      "key": "earthing_wire",
+      "name": "Earthing Wire",
+      "definition": "A visible grounding or overhead shield wire identified by its structural attachment and position. Do not infer its identity from thin appearance alone; flag ambiguous conductor/earth-wire identity.",
+      "aliases": [],
+      "appearance_notes": [
+        "In this dataset the class is mostly the arched bonding loop or short curved lead at the top of the tower, not a long overhead span.",
+        "The loop leaves the top plate or clamp, arcs clear of it and returns. A thin overhead span alone is not enough to use this class."
+      ],
+      "example_images": [],
+      "coco_id": 5,
+      "yolo_id": 5
+    },
+    {
+      "id": 6,
+      "key": "insulator_perfect",
+      "name": "Insulator - Perfect",
+      "definition": "One complete visible insulator string or continuous insulator unit without visible damage. Use one box per string, not one per disc. Bound the visible assembly; do not infer hidden extents. Perfect describes visible appearance only.",
+      "aliases": [],
+      "appearance_notes": [
+        "Brown or tan porcelain disc strings, long and thin at a distance, vertical on suspension and diagonal on tension assemblies.",
+        "Also dark ribbed stacks at lower voltages, and pale end-on discs where a string meets its clevis. One box per string; parallel strings get separate boxes."
+      ],
+      "example_images": [],
+      "coco_id": 6,
+      "yolo_id": 6
+    },
+    {
+      "id": 7,
+      "key": "jumper_perfect",
+      "name": "Jumper Cable - Perfect",
+      "definition": "A visible flexible jumper conductor loop bridging electrical connections near a tower or termination, without visible damage. Box each distinguishable cable loop or visible segment and preserve overlaps with separate hardware.",
+      "aliases": [],
+      "appearance_notes": [
+        "Wide sagging pairs across the tower body, deep curves below a crossarm, cables falling from tension hardware and tight loops near corona rings.",
+        "Thin and easily lost against ground or lattice. Follow the visible path between its two attachment points; boxes are often large and mostly background."
+      ],
+      "example_images": [],
+      "coco_id": 7,
+      "yolo_id": 7
+    },
+    {
+      "id": 8,
+      "key": "pg_clamp",
+      "name": "PG clamp",
+      "definition": "A visible parallel-groove clamp joining conductors. Bound the clamp hardware, excluding long adjacent cable sections; flag uncertain hardware identity.",
+      "aliases": [],
+      "appearance_notes": [
+        "Short block on two parallel or stranded conductors: a two-bolt block, a split twin block, a wedge block, or a long four-bolt clamp.",
+        "Bolts may project sideways when viewed from the side. Bound the metal block, not the cables."
+      ],
+      "example_images": [],
+      "coco_id": 8,
+      "yolo_id": 8
+    },
+    {
+      "id": 9,
+      "key": "vibration_damper",
+      "name": "Vibration Damper",
+      "definition": "A visible conductor-mounted vibration damper, including its clamp, messenger and attached weights as one assembly when connected and identifiable.",
+      "aliases": [],
+      "appearance_notes": [
+        "Two dog-bone weights joined by a messenger and hung from a clamp, on single conductors or on each conductor of a bundle.",
+        "Near the tower only one weight may be visible beside a member, and lattice can hide part of the assembly. Tan or dark depending on lighting."
+      ],
+      "example_images": [],
+      "coco_id": 9,
+      "yolo_id": 9
+    }
+  ]
+}

@@ -1,6 +1,10 @@
-"""One row per processed frame: camera pose and the detections drawn on it."""
+"""One row per processed frame: the detections made on it.
 
-from sqlalchemy import Boolean, Float, ForeignKey, Integer, UniqueConstraint
+The telemetry the frame was taken with is in a table of its own: `video_telemetry` for a
+video's frames, `image_telemetry` for an image.
+"""
+
+from sqlalchemy import ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -9,26 +13,18 @@ from ..base import Base
 
 class FrameDetection(Base):
     __tablename__ = "frame_detections"
-    __table_args__ = (UniqueConstraint("inspection_id", "frame_index",
-                                       name="uq_frame_detections_inspection_frame"),)
+    __table_args__ = (UniqueConstraint("media_id", "frame_index",
+                                       name="uq_frame_detections_media_frame"),)
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    inspection_id: Mapped[int] = mapped_column(
-        ForeignKey("inspections.id", ondelete="CASCADE"), index=True)
+    media_id: Mapped[int] = mapped_column(
+        ForeignKey("inspection_media.id", ondelete="CASCADE"), index=True)
+
+    # The inspection the media file belongs to. Null on the rows of runs made before
+    # inspections had an ID.
+    inspection_id: Mapped[str | None] = mapped_column(
+        ForeignKey("inspections.inspection_id", ondelete="CASCADE"), index=True)
     frame_index: Mapped[int] = mapped_column(Integer)
-
-    # Camera pose for this frame, from the clip's telemetry.
-    camera_lat: Mapped[float | None] = mapped_column(Float)
-    camera_lon: Mapped[float | None] = mapped_column(Float)
-    camera_alt: Mapped[float | None] = mapped_column(Float)
-    course_deg: Mapped[float | None] = mapped_column(Float)
-    speed_ms: Mapped[float | None] = mapped_column(Float)
-    course_solved: Mapped[bool | None] = mapped_column(Boolean)
-
-    # Where the source sits relative to that pose.
-    source_distance_m: Mapped[float | None] = mapped_column(Float)
-    source_bearing_deg: Mapped[float | None] = mapped_column(Float)
-    source_relative_deg: Mapped[float | None] = mapped_column(Float)
 
     # Geometry is variable-length per frame and always read as a unit, so it is stored
     # as JSONB rather than exploded into a third table of individual boxes.
@@ -38,4 +34,19 @@ class FrameDetection(Base):
     circuit_boxes: Mapped[list] = mapped_column(JSONB, default=list)
     phase_keypoints: Mapped[list] = mapped_column(JSONB, default=list)
 
-    inspection: Mapped["Inspection"] = relationship(back_populates="frames")
+    # The models' scores, one per box in the same order. Null on rows stored before the
+    # scores were kept.
+    tower_confidences: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))
+    circuit_confidences: Mapped[list | None] = mapped_column(JSONB(none_as_null=True))
+
+    # Track ids, one per box in the same order; an entry is null where a box is not part
+    # of a track. The columns are null on rows stored before tracking.
+    tower_ids: Mapped[list | None] = mapped_column(JSONB)
+    circuit_ids: Mapped[list | None] = mapped_column(JSONB)
+
+    # One entry per circuit box, in the same order: the compass sector of its tower the
+    # circuit sits in, or why none could be assigned. Null on rows stored before this
+    # was computed.
+    circuit_assignments: Mapped[list | None] = mapped_column(JSONB)
+
+    media: Mapped["InspectionMedia"] = relationship(back_populates="frames")

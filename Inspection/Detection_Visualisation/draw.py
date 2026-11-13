@@ -116,8 +116,3 @@ def draw_legend(img):
                        cv2.LINE_AA)
         cv2.putText(img, label, (x1 + pad + sw + gap, cy + int(6 * s)), font, fs,
                     (240, 240, 240), ft, cv2.LINE_AA)
-
-
-def _mix(c1, c2, t):
-    """Blend two BGR tuples."""
-    return tuple(c1[k] * (1 - t) + c2[k] * t for k in range(3))

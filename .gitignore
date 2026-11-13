@@ -3,25 +3,34 @@ __pycache__/
 *.py[cod]
 /.venv/
 
-# Real configuration, holding the database credentials. .env.example is committed.
-# /.env
+# Real configuration, holding credentials and keys: never committed. .env.example, the
+# template with empty values, is.
+.env
+.env.*
+!.env.example
 
-# Model checkpoints: binaries trained outside the repo. Their location is configured
-# through TOWER_MODEL_PATH and PHASE_MODEL_PATH. Anchored, so Database/Models/ -- which
-# is source -- is not caught by it.
-# /Models/
+# Model checkpoints: binaries trained outside the repo, kept under input/Models/. Their
+# location is configured through TOWER_MODEL_PATH and PHASE_MODEL_PATH.
+# /input/Models/
 
-# Input clips run to hundreds of megabytes each. Data/source/ is small and stays.
+# Input clips run to hundreds of megabytes each.
 /Data/Videos/
 
-# Produced at runtime: uploads posted to the API, and each run's artifacts -- the
-# annotated video, the telemetry cache, and the per-model detections.
+# Produced at runtime: the local copies of the inspection datasets under input/, the
+# final inspection documents under output/, and each run's artifacts under runs/ -- the
+# annotated video, the telemetry cache, and the per-model detections. The model weights
+# and the component knowledge live under input/ too, and are not ignored.
+/input/*
+!/input/Models/
+!/input/knowledge/
+/output/
 /uploads/
 /runs/
 /Notebook/
 /Data/
 
 # Notebooks
+*.ipynb
 .ipynb_checkpoints/
 
 # Editors and macOS

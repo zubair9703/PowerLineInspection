@@ -1,4 +1,4 @@
-"""Persistence for inspection runs."""
+"""Persistence for inspections."""
 
 from sqlalchemy import select
 
@@ -9,12 +9,8 @@ class InspectionRepository:
     def __init__(self, session):
         self.session = session
 
-    def create(self, video_path, source_geojson_path, workflow_id=None, status=None):
-        inspection = Inspection(video_path=video_path,
-                                source_geojson_path=source_geojson_path,
-                                workflow_id=workflow_id)
-        if status:
-            inspection.status = status
+    def create(self, inspection_id, source_path):
+        inspection = Inspection(inspection_id=inspection_id, source_path=source_path)
         self.session.add(inspection)
         self.session.flush()
         return inspection
@@ -24,7 +20,7 @@ class InspectionRepository:
 
     def list(self, limit=50, offset=0):
         stmt = (select(Inspection)
-                .order_by(Inspection.id.desc())
+                .order_by(Inspection.created_at.desc())
                 .limit(limit).offset(offset))
         return list(self.session.scalars(stmt))
 

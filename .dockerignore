@@ -5,7 +5,8 @@
 # Mounted as volumes at runtime, not baked into the image -- and the videos alone are
 # over a gigabyte of build context.
 Data
-Models
+input
+output
 runs
 uploads
 

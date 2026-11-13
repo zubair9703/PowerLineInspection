@@ -9,19 +9,36 @@ from temporalio.client import Client
 from temporalio.worker import Worker
 
 import settings
-from Activities import (annotation_activities, inspection_activities, phase_activities,
+from Activities import (annotation_activities, component_activities, dataset_activities,
+                        earth_peak_activities, inspection_activities, phase_activities,
                         tower_activities)
+from Inspection.Input_Ingestion.s3 import ensure_input_folders
 from Inspection.Model.loader import load_model, resolve_device
-from Workflows import InspectionWorkflow, PhaseDetectionWorkflow, TowerDetectionWorkflow
+from Workflows import (ComponentDetectionWorkflow, EarthPeakDetectionWorkflow,
+                       InspectionDatasetWorkflow, InspectionWorkflow, PhaseDetectionWorkflow,
+                       TowerDetectionWorkflow)
 
-WORKFLOWS = [InspectionWorkflow, TowerDetectionWorkflow, PhaseDetectionWorkflow]
+WORKFLOWS = [InspectionDatasetWorkflow, InspectionWorkflow, TowerDetectionWorkflow,
+             PhaseDetectionWorkflow, EarthPeakDetectionWorkflow, ComponentDetectionWorkflow]
 
 ACTIVITIES = [
+    dataset_activities.prepare_dataset,
+    dataset_activities.register_media,
+    dataset_activities.assign_images,
+    dataset_activities.upload_output,
+    dataset_activities.finish_dataset,
     inspection_activities.mark_running,
-    inspection_activities.probe_video,
+    inspection_activities.probe_media,
     inspection_activities.extract_telemetry,
     tower_activities.detect_towers,
     phase_activities.detect_phases,
+    earth_peak_activities.detect_earth_peaks,
+    earth_peak_activities.assign_earth_peak_directions,
+    earth_peak_activities.persist_earth_peaks,
+    component_activities.extract_image_telemetry,
+    component_activities.detect_components,
+    component_activities.persist_components,
+    inspection_activities.merge_detections,
     annotation_activities.annotate_video,
     inspection_activities.persist_results,
     inspection_activities.mark_failed,
@@ -29,7 +46,14 @@ ACTIVITIES = [
 
 
 async def run_worker():
-    """Load the models, then poll the task queue until cancelled."""
+    """Fetch the models and knowledge if they are missing, load the models, then poll the
+    task queue until cancelled."""
+    downloaded = ensure_input_folders(settings.INPUT_DIR, settings.S3_PATH,
+                                      settings.AWS_ACCESS_KEY_ID,
+                                      settings.AWS_SECRET_ACCESS_KEY)
+    if downloaded:
+        print(f"downloaded from S3: {', '.join(downloaded)}")
+
     device = resolve_device(settings.INFERENCE_DEVICE)
     print(f"inference device: {device}")
     load_model(settings.TOWER_MODEL_PATH)

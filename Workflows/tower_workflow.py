@@ -1,4 +1,4 @@
-"""Stage 1 as a workflow of its own: the tower model over one clip.
+"""Stage 1 as a workflow of its own: the tower model over one image or video.
 
 Started as a child of InspectionWorkflow, so the tower pass has its own history,
 timeouts and retries and can be run or replayed on its own.

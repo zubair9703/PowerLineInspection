@@ -1,3 +1,4 @@
-from .inspection_service import InspectionService
+from .inspection_service import DuplicateInspection, InspectionService
+from .media_service import MediaService
 
-__all__ = ["InspectionService"]
+__all__ = ["DuplicateInspection", "InspectionService", "MediaService"]

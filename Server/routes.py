@@ -1,126 +1,174 @@
-"""Inspection API routes."""
+"""Inspection API routes.
+
+An inspection is started from a dataset, under `/inspections`, and is known everywhere by
+its inspection ID, such as `TOWER_2-400KV-SITE_B-KAMALANGA`. The results of each of its
+media files are read under `/media`, by the file's media id; every one of them carries
+the inspection ID as well.
+"""
 
 from pathlib import Path
-from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Query
 
 import settings
-from Activities.dto import INSPECTION_WORKFLOW, InspectionRequest
-from Database.Services import InspectionService
-from Inspection.Geolocation_Meta_Data_Extraction.geodesy import read_source
+from Activities.dto import DATASET_WORKFLOW, DatasetRequest
+from Database.Services import DuplicateInspection, InspectionService, MediaService
+from Inspection.Input_Ingestion.inspection_id import normalize_inspection_id, parse_dataset_name
 
 from .dependencies import get_session, get_temporal_client
-from .schemas import (FrameDetectionRead, FramePage, InspectionRead, InspectionStarted)
+from .schemas import (ComponentDetectionRead, EarthPeakDetectionRead, FrameDetectionRead,
+                      FramePage,
+                      ImageTelemetryRead, InspectionCreate, InspectionDetail, InspectionRead,
+                      InspectionStarted, MediaRead, VideoTelemetryPage, VideoTelemetryRead,
+                      VideoTelemetrySummaryRead)
 
-router = APIRouter(prefix="/inspections", tags=["inspections"])
-
-VIDEO_SUFFIXES = {".mp4", ".mov", ".mkv", ".avi", ".m4v"}
-SOURCE_SUFFIXES = {".geojson", ".json"}
-CHUNK = 1024 * 1024
+inspections = APIRouter(prefix="/inspections", tags=["inspections"])
+media = APIRouter(prefix="/media", tags=["media"])
 
 
-async def _save_upload(upload, suffixes, kind):
-    """Stream an upload to disk.
+@inspections.post("", response_model=InspectionStarted, status_code=201)
+async def start_inspection(body: InspectionCreate, session=Depends(get_session)):
+    """Start the inspection of a dataset.
 
-    Read in chunks rather than all at once: the clips run to hundreds of megabytes, and
-    holding one in memory to write it back out again serves no purpose.
+    The dataset is named by its S3 path, s3://bucket/.../<region>/<dataset>, or by a
+    folder on the server. The dataset folder's name gives the tower, voltage and site.
+    The region is the folder above the dataset in an S3 path, unless the request gives
+    one; for a folder on the server the request has to give it. Together they make the
+    inspection ID. Nothing is downloaded or inferred here: the workflow brings the
+    dataset in, checks it against the input contract and runs its media, and reports
+    what it finds on the inspection.
     """
-    name = Path(upload.filename or "").name          # ignore any directory the client sent
-    if Path(name).suffix.lower() not in suffixes:
-        raise HTTPException(status_code=415,
-                            detail=f"unsupported {kind} type: {name or '(no filename)'}")
-
-    settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-    target = settings.UPLOAD_DIR / f"{uuid4().hex}_{name}"
-    with open(target, "wb") as out:
-        while chunk := await upload.read(CHUNK):
-            out.write(chunk)
-
-    if target.stat().st_size == 0:
-        target.unlink()
-        raise HTTPException(status_code=400, detail=f"uploaded {kind} is empty")
-    return target
-
-
-async def _save_source(upload):
-    """Save the uploaded source location, and parse it before anything else runs.
-
-    A source that is not a GeoJSON point costs the whole clip to discover otherwise, and
-    only once the workflow is already running.
-    """
-    path = await _save_upload(upload, SOURCE_SUFFIXES, "source location")
+    region = body.region
+    if body.source_path.startswith("s3://"):
+        source = body.source_path.rstrip("/")
+        folders = source.removeprefix("s3://").split("/")
+        name = folders[-1]
+        if region is None and len(folders) > 2:     # bucket, ..., region, dataset
+            region = folders[-2]
+    else:
+        path = Path(body.source_path)
+        source = str(path if path.is_absolute() else settings.ROOT / path)
+        name = Path(source).name
     try:
-        read_source(path)
-    except Exception as exc:
-        path.unlink(missing_ok=True)
-        raise HTTPException(
-            status_code=400,
-            detail=f"source location is not a GeoJSON point feature: {exc}") from exc
-    return path
-
-
-@router.post("", response_model=InspectionStarted, status_code=201)
-async def start_inspection(file: UploadFile = File(...),
-                           source_location: UploadFile = File(...),
-                           max_frames: int | None = Form(None),
-                           session=Depends(get_session)):
-    """Start an inspection from an uploaded video and an uploaded source location.
-
-    Both are uploads. The API holds no library of its own to name a file in, so nothing
-    here is resolved against a server-side directory.
-    """
-    # The source is small and is parsed up front, so a bad one fails before a large
-    # video is written to disk.
-    source = await _save_source(source_location)
-    try:
-        video = await _save_upload(file, VIDEO_SUFFIXES, "video")
-    except HTTPException:
-        source.unlink(missing_ok=True)   # do not leave the upload behind
-        raise
+        tower, voltage, site = parse_dataset_name(name)
+        inspection_id = normalize_inspection_id(tower, voltage, site, region)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     service = InspectionService(session)
-    inspection = service.create_inspection(str(video), str(source))
-    session.flush()
+    try:
+        inspection = service.start_inspection(inspection_id, source)
+    except DuplicateInspection as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
-    workflow_id = f"inspection-{inspection.id}"
+    workflow_id = f"inspection-{inspection_id}"
     client = await get_temporal_client()
     await client.start_workflow(
-        INSPECTION_WORKFLOW,
-        InspectionRequest(inspection_id=inspection.id,
-                          video_path=str(video),
-                          source_geojson_path=str(source),
-                          max_frames=max_frames),
+        DATASET_WORKFLOW,
+        DatasetRequest(inspection_id=inspection_id, source_path=source,
+                       max_frames=body.max_frames),
         id=workflow_id,
         task_queue=settings.TEMPORAL_TASK_QUEUE)
 
-    service.attach_workflow(inspection.id, workflow_id)
-    return InspectionStarted(id=inspection.id, workflow_id=workflow_id,
+    service.attach_workflow(inspection_id, workflow_id)
+    return InspectionStarted(inspection_id=inspection_id, workflow_id=workflow_id,
                              status=inspection.status)
 
 
-@router.get("", response_model=list[InspectionRead])
+@inspections.get("", response_model=list[InspectionRead])
 def list_inspections(limit: int = Query(50, le=200), offset: int = 0,
                      session=Depends(get_session)):
     return InspectionService(session).list_inspections(limit, offset)
 
 
-@router.get("/{inspection_id}", response_model=InspectionRead)
-def get_inspection(inspection_id: int, session=Depends(get_session)):
+@inspections.get("/{inspection_id}", response_model=InspectionDetail)
+def get_inspection(inspection_id: str, session=Depends(get_session)):
+    """An inspection and the run of each of its media files."""
     inspection = InspectionService(session).get_inspection(inspection_id)
     if inspection is None:
         raise HTTPException(status_code=404, detail="inspection not found")
-    return inspection
+    return InspectionDetail.model_validate(inspection)
 
 
-@router.get("/{inspection_id}/frames", response_model=FramePage)
-def get_frames(inspection_id: int, limit: int = Query(200, le=1000), offset: int = 0,
+@media.get("", response_model=list[MediaRead])
+def list_media(limit: int = Query(50, le=200), offset: int = 0,
                session=Depends(get_session)):
-    service = InspectionService(session)
-    if service.get_inspection(inspection_id) is None:
-        raise HTTPException(status_code=404, detail="inspection not found")
-    frames = service.get_frames(inspection_id, limit, offset)
-    return FramePage(inspection_id=inspection_id,
-                     total=service.count_frames(inspection_id),
+    return MediaService(session).list_media(limit, offset)
+
+
+@media.get("/{media_id}", response_model=MediaRead)
+def get_media(media_id: int, session=Depends(get_session)):
+    """One media file of an inspection, and its run."""
+    row = MediaService(session).get_media(media_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="media not found")
+    return row
+
+
+@media.get("/{media_id}/frames", response_model=FramePage)
+def get_frames(media_id: int, limit: int = Query(200, le=1000), offset: int = 0,
+               session=Depends(get_session)):
+    service = MediaService(session)
+    row = service.get_media(media_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="media not found")
+    frames = service.get_frames(media_id, limit, offset)
+    return FramePage(media_id=media_id, inspection_id=row.inspection_id,
+                     total=service.count_frames(media_id),
                      offset=offset, limit=limit,
                      frames=[FrameDetectionRead.model_validate(f) for f in frames])
+
+
+@media.get("/{media_id}/components", response_model=ComponentDetectionRead)
+def get_components(media_id: int, session=Depends(get_session)):
+    """The component detection of an image run."""
+    detection = MediaService(session).get_component_detection(media_id)
+    if detection is None:
+        raise HTTPException(status_code=404,
+                            detail="no component detection for this media")
+    return detection
+
+
+@media.get("/{media_id}/earth-peaks", response_model=EarthPeakDetectionRead)
+def get_earth_peaks(media_id: int, session=Depends(get_session)):
+    """The earth peaks located on an image of the tower."""
+    detection = MediaService(session).get_earth_peak_detection(media_id)
+    if detection is None:
+        raise HTTPException(status_code=404,
+                            detail="no earth-peak detection for this media")
+    return detection
+
+
+@media.get("/{media_id}/image-telemetry", response_model=ImageTelemetryRead)
+def get_image_telemetry(media_id: int, session=Depends(get_session)):
+    """The telemetry of the still or zoomed image of a run."""
+    telemetry = MediaService(session).get_image_telemetry(media_id)
+    if telemetry is None:
+        raise HTTPException(status_code=404, detail="no image telemetry for this media")
+    return telemetry
+
+
+@media.get("/{media_id}/video-telemetry", response_model=VideoTelemetryPage)
+def get_video_telemetry(media_id: int, limit: int = Query(200, le=1000), offset: int = 0,
+                        session=Depends(get_session)):
+    """The per-frame telemetry of a video run, a page at a time."""
+    service = MediaService(session)
+    row = service.get_media(media_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="media not found")
+    frames = service.get_video_telemetry(media_id, limit, offset)
+    return VideoTelemetryPage(media_id=media_id, inspection_id=row.inspection_id,
+                              total=service.count_video_telemetry(media_id),
+                              offset=offset, limit=limit,
+                              frames=[VideoTelemetryRead.model_validate(f) for f in frames])
+
+
+@media.get("/{media_id}/video-telemetry/summary",
+            response_model=VideoTelemetrySummaryRead)
+def get_video_telemetry_summary(media_id: int, session=Depends(get_session)):
+    """The summary of a video run's flight track."""
+    summary = MediaService(session).get_telemetry_summary(media_id)
+    if summary is None:
+        raise HTTPException(status_code=404,
+                            detail="no telemetry summary for this media")
+    return summary

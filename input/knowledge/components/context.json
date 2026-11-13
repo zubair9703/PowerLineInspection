@@ -1,0 +1,1507 @@
+{
+  "selection": "class_balanced_with_focused_contexts",
+  "skipped_boxes": 64,
+  "gallery_path": "reference-gallery.png",
+  "examples": [
+    {
+      "slot": "R1",
+      "reference_id": "400KVT2SB/train/DJI_20260328162838_0036_Z_JPG.rf.750ZMrvSWZ7zx4qYRZMz.JPG#102",
+      "class_id": 0,
+      "class_name": "Arcing horns",
+      "gallery_bbox_xyxy": [
+        70.8010126582279,
+        70.51527410207939,
+        249.18616033755282,
+        171.45482041587903
+      ],
+      "source_crop_size": [
+        711,
+        529
+      ],
+      "variant": "round loops at suspension cap"
+    },
+    {
+      "slot": "R2",
+      "reference_id": "220KVT1SA/train/DJI_20260329164403_0017_Z_JPG.rf.fX49IIh2fJoPYGTWIC12.JPG#155",
+      "class_id": 0,
+      "class_name": "Arcing horns",
+      "gallery_bbox_xyxy": [
+        390.9798704103672,
+        70.55747508305642,
+        569.079222462203,
+        142.96890365448493
+      ],
+      "source_crop_size": [
+        463,
+        301
+      ],
+      "variant": "straight rod with ball tip"
+    },
+    {
+      "slot": "R3",
+      "reference_id": "135KVT2/train/DJI_20260329113715_0045_Z_JPG.rf.jvShNefKKmTZqlH2nL4P.JPG#187",
+      "class_id": 0,
+      "class_name": "Arcing horns",
+      "gallery_bbox_xyxy": [
+        698.280487804878,
+        58.391304347826086,
+        814.719512195122,
+        201.6086956521739
+      ],
+      "source_crop_size": [
+        164,
+        184
+      ],
+      "variant": "bent rod on yoke plate"
+    },
+    {
+      "slot": "R4",
+      "reference_id": "220KVT1SB/train/DJI_20260329130359_0016_Z_JPG.rf.XNAAcYXCIHpRExcSCRpm.JPG#13",
+      "class_id": 0,
+      "class_name": "Arcing horns",
+      "gallery_bbox_xyxy": [
+        1030.9209302325582,
+        58.8550185873606,
+        1209.079069767442,
+        135.1375464684015
+      ],
+      "source_crop_size": [
+        430,
+        269
+      ],
+      "variant": "long shallow S-curve"
+    },
+    {
+      "slot": "R5",
+      "reference_id": "400KVT2SA/train/DJI_20260329095014_0021_Z_JPG.rf.orCkFuHYpQpUD6VSIHMF.JPG#523",
+      "class_id": 0,
+      "class_name": "Arcing horns",
+      "gallery_bbox_xyxy": [
+        1351.0708433734937,
+        70.88644171779168,
+        1528.794859437751,
+        144.7972392638039
+      ],
+      "source_crop_size": [
+        249,
+        163
+      ],
+      "variant": "angular rod over tension string"
+    },
+    {
+      "slot": "R6",
+      "reference_id": "135KVT1/train/DJI_20260329113112_0018_Z_JPG.rf.E6qQ5sViUWVCZjccMuKv.JPG#37",
+      "class_id": 0,
+      "class_name": "Arcing horns",
+      "gallery_bbox_xyxy": [
+        1671.8367346938776,
+        8.0,
+        1728.1632653061224,
+        188.18461538461537
+      ],
+      "source_crop_size": [
+        196,
+        260
+      ],
+      "variant": "near-vertical horn beside disc"
+    },
+    {
+      "slot": "R7",
+      "reference_id": "400KVT2SA/train/DJI_20260329095425_0033_Z_JPG.rf.VHHeyDFLesVsBh5GZK3Q.JPG#901",
+      "class_id": 0,
+      "class_name": "Arcing horns",
+      "gallery_bbox_xyxy": [
+        58.356170212765726,
+        358.38563798219593,
+        93.4340425531911,
+        501.41163204747784
+      ],
+      "source_crop_size": [
+        188,
+        337
+      ],
+      "variant": "vertical ball-tipped rod hanging from top cap"
+    },
+    {
+      "slot": "R8",
+      "reference_id": "220KVT1SB/train/DJI_20260329130355_0015_Z_JPG.rf.AqsSq7iFOSnPPPcJFSGH.JPG#60",
+      "class_id": 1,
+      "class_name": "Conductor - Perfect",
+      "gallery_bbox_xyxy": [
+        328.0,
+        346.529746115953,
+        632.0,
+        356.39712012125807
+      ],
+      "source_crop_size": [
+        5184,
+        2639
+      ],
+      "other_labeled_boxes": [
+        [
+          328.0,
+          449.90223569533913,
+          475.0863888888889,
+          460.70935960591135
+        ],
+        [
+          480.66382716049384,
+          450.34685486926867,
+          632.0,
+          463.0
+        ],
+        [
+          328.0,
+          399.8605532398636,
+          632.0,
+          411.60742705570294
+        ],
+        [
+          328.0,
+          407.37855248200077,
+          632.0,
+          419.03262599469497
+        ],
+        [
+          328.0,
+          328.4395604395604,
+          632.0,
+          340.46600985221676
+        ],
+        [
+          328.0,
+          330.5545850701023,
+          632.0,
+          342.41129215611977
+        ]
+      ],
+      "variant": "full-frame near-horizontal span"
+    },
+    {
+      "slot": "R9",
+      "reference_id": "400KVT2SB/train/DJI_20260328163204_0056_Z_JPG.rf.f3JtdfjnB1UgtuW9ajFM.JPG#295",
+      "class_id": 1,
+      "class_name": "Conductor - Perfect",
+      "gallery_bbox_xyxy": [
+        648.0,
+        308.0,
+        873.0974636174636,
+        340.0142368045649
+      ],
+      "source_crop_size": [
+        1924,
+        701
+      ],
+      "other_labeled_boxes": [
+        [
+          648.0,
+          308.0,
+          952.0,
+          360.76537803138376
+        ]
+      ],
+      "variant": "bundled pair near tower"
+    },
+    {
+      "slot": "R10",
+      "reference_id": "400KVT2SA/train/DJI_20260329094948_0018_Z_JPG.rf.uRfvI0D0xAnuJQQjis0i.JPG#628",
+      "class_id": 1,
+      "class_name": "Conductor - Perfect",
+      "gallery_bbox_xyxy": [
+        968.0,
+        387.25407303370787,
+        1192.8514285714286,
+        443.6070224719101
+      ],
+      "source_crop_size": [
+        504,
+        356
+      ],
+      "other_labeled_boxes": [
+        [
+          968.0,
+          429.3783707865168,
+          1214.2942857142857,
+          489.59044943820214
+        ]
+      ],
+      "variant": "bundle leaving tension hardware"
+    },
+    {
+      "slot": "R11",
+      "reference_id": "135KVT2/train/DJI_20260329113712_0044_Z_JPG.rf.pCi4A0hRa5vDct0INLMV.JPG#156",
+      "class_id": 1,
+      "class_name": "Conductor - Perfect",
+      "gallery_bbox_xyxy": [
+        1366.8148148148148,
+        344.87235594456604,
+        1592.0,
+        370.97301239970824
+      ],
+      "source_crop_size": [
+        2943,
+        1371
+      ],
+      "other_labeled_boxes": [
+        [
+          1408.9595650696567,
+          396.24507658643324,
+          1592.0,
+          421.9314369073669
+        ]
+      ],
+      "variant": "long span over cluttered ground"
+    },
+    {
+      "slot": "R12",
+      "reference_id": "220KVT2SB/train/DJI_20260329130935_0035_Z_JPG.rf.KmZQXKdZEENg4Q6Db161.JPG#191",
+      "class_id": 1,
+      "class_name": "Conductor - Perfect",
+      "gallery_bbox_xyxy": [
+        1686.8632938643702,
+        387.0632411067194,
+        1912.0,
+        394.9367588932806
+      ],
+      "source_crop_size": [
+        2787,
+        1518
+      ],
+      "other_labeled_boxes": [
+        [
+          1616.1808396124866,
+          361.69301712779975,
+          1912.0,
+          370.00395256916994
+        ]
+      ],
+      "variant": "thin span over dark ground"
+    },
+    {
+      "slot": "R13",
+      "reference_id": "400KVT2SA/train/DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG#721",
+      "class_id": 2,
+      "class_name": "Coronary Ring",
+      "gallery_bbox_xyxy": [
+        70.55505154639175,
+        670.739349593496,
+        249.26944329896912,
+        776.4734959349594
+      ],
+      "source_crop_size": [
+        485,
+        369
+      ],
+      "other_labeled_boxes": [
+        [
+          129.01080412371135,
+          687.6042276422764,
+          304.57863917525776,
+          787.0156097560975
+        ]
+      ],
+      "variant": "elongated ring on tension assembly"
+    },
+    {
+      "slot": "R14",
+      "reference_id": "400KVT2SB/train/DJI_20260328162637_0018_Z_JPG.rf.E4ePeWALt6ekGsk26kwK.JPG#425",
+      "class_id": 2,
+      "class_name": "Coronary Ring",
+      "gallery_bbox_xyxy": [
+        390.76834532374113,
+        608.0,
+        569.171510791367,
+        780.0868298368298
+      ],
+      "source_crop_size": [
+        556,
+        429
+      ],
+      "other_labeled_boxes": [],
+      "variant": "round ring, frontal view"
+    },
+    {
+      "slot": "R15",
+      "reference_id": "400KVT2SB/train/DJI_20260328163406_0069_Z_JPG.rf.7jRmvr2VXOrDbKUCcQwa.JPG#159",
+      "class_id": 2,
+      "class_name": "Coronary Ring",
+      "gallery_bbox_xyxy": [
+        698.2105263157895,
+        658.4152483801296,
+        797.6868421052633,
+        801.7349460043196
+      ],
+      "source_crop_size": [
+        760,
+        926
+      ],
+      "other_labeled_boxes": [],
+      "variant": "side view behind discs"
+    },
+    {
+      "slot": "R16",
+      "reference_id": "400KVT2SA/train/DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG#727",
+      "class_id": 2,
+      "class_name": "Coronary Ring",
+      "gallery_bbox_xyxy": [
+        1019.0303930131005,
+        658.096569037657,
+        1151.4600873362444,
+        800.9948117154811
+      ],
+      "source_crop_size": [
+        229,
+        239
+      ],
+      "other_labeled_boxes": [
+        [
+          1019.0406113537116,
+          689.8471966527197,
+          1156.763406113537,
+          852.0
+        ]
+      ],
+      "variant": "weathered ring against tower"
+    },
+    {
+      "slot": "R17",
+      "reference_id": "400KVT2SA/train/DJI_20260329095025_0023_Z_JPG.rf.TkRG3gyjJLnpUUImozGD.JPG#239",
+      "class_id": 2,
+      "class_name": "Coronary Ring",
+      "gallery_bbox_xyxy": [
+        1338.1297668393784,
+        658.5968992248062,
+        1480.391787564767,
+        801.6300775193798
+      ],
+      "source_crop_size": [
+        386,
+        387
+      ],
+      "other_labeled_boxes": [
+        [
+          1318.3498186528498,
+          706.0728682170543,
+          1437.8416062176166,
+          852.0
+        ]
+      ],
+      "variant": "ring seen through lattice"
+    },
+    {
+      "slot": "R18",
+      "reference_id": "400KVT2SB/train/DJI_20260328162835_0035_Z_JPG.rf.g1WkOGsQ8XgpM9pm3mOb.JPG#313",
+      "class_id": 2,
+      "class_name": "Coronary Ring",
+      "gallery_bbox_xyxy": [
+        1670.821005586592,
+        670.7517703349282,
+        1849.4677094972067,
+        750.0
+      ],
+      "source_crop_size": [
+        895,
+        418
+      ],
+      "other_labeled_boxes": [],
+      "variant": "lower arc only, rest hidden"
+    },
+    {
+      "slot": "R19",
+      "reference_id": "400KVT2SB/train/DJI_20260328162811_0030_Z_JPG.rf.BJCMWh4mIXcyw9ojBM7V.JPG#393",
+      "class_id": 2,
+      "class_name": "Coronary Ring",
+      "gallery_bbox_xyxy": [
+        58.24577752553916,
+        958.3558279569893,
+        188.73324631101022,
+        1101.743870967742
+      ],
+      "source_crop_size": [
+        881,
+        930
+      ],
+      "other_labeled_boxes": [
+        [
+          81.68926220204312,
+          965.6679569892473,
+          209.93490351872876,
+          1116.2631827956989
+        ],
+        [
+          176.49889897843363,
+          981.5830537634408,
+          236.30718501702614,
+          1065.0231827956989
+        ]
+      ],
+      "variant": "two overlapping rings"
+    },
+    {
+      "slot": "R20",
+      "reference_id": "400KVT2SB/train/DJI_20260328162844_0038_Z_JPG.rf.iYF3qPZm2HMzmsMEbUgS.JPG#309",
+      "class_id": 3,
+      "class_name": "Cotter pin",
+      "gallery_bbox_xyxy": [
+        378.27801980198035,
+        959.1290909090914,
+        501.078811881188,
+        1100.8043636363639
+      ],
+      "source_crop_size": [
+        101,
+        110
+      ],
+      "variant": "split-pin tail below threaded nut"
+    },
+    {
+      "slot": "R21",
+      "reference_id": "400KVT2SB/train/DJI_20260328162838_0036_Z_JPG.rf.750ZMrvSWZ7zx4qYRZMz.JPG#103",
+      "class_id": 3,
+      "class_name": "Cotter pin",
+      "gallery_bbox_xyxy": [
+        698.0790322580646,
+        959.1022580645161,
+        840.8977419354839,
+        1101.9209677419356
+      ],
+      "source_crop_size": [
+        124,
+        124
+      ],
+      "variant": "pin loop on pale nut, sky behind"
+    },
+    {
+      "slot": "R22",
+      "reference_id": "400KVT2SB/train/DJI_20260328163227_0059_Z_JPG.rf.KQq4DO3duU6aSK4XRFPW.JPG#10",
+      "class_id": 3,
+      "class_name": "Cotter pin",
+      "gallery_bbox_xyxy": [
+        1019.0658333333334,
+        958.4626548672564,
+        1150.3656481481485,
+        1101.2134513274336
+      ],
+      "source_crop_size": [
+        108,
+        113
+      ],
+      "variant": "dark silhouette with tail"
+    },
+    {
+      "slot": "R23",
+      "reference_id": "400KVT2SB/train/DJI_20260328162740_0025_Z_JPG.rf.YbMmAzaHc53X9A6ouYAm.JPG#468",
+      "class_id": 4,
+      "class_name": "Cotter pin missing",
+      "gallery_bbox_xyxy": [
+        1347.1729310344822,
+        966.9905882352941,
+        1505.2539655172404,
+        1095.4972549019608
+      ],
+      "source_crop_size": [
+        58,
+        51
+      ],
+      "variant": "pale nut, no pin tail"
+    },
+    {
+      "slot": "R24",
+      "reference_id": "400KVT2SB/train/DJI_20260328163211_0058_Z_JPG.rf.sMwzWiLwNKqCwXza0LGL.JPG#75",
+      "class_id": 4,
+      "class_name": "Cotter pin missing",
+      "gallery_bbox_xyxy": [
+        1662.0539999999996,
+        962.8579310344826,
+        1808.675999999999,
+        1096.847586206896
+      ],
+      "source_crop_size": [
+        60,
+        58
+      ],
+      "variant": "dark fastener, no pin tail"
+    },
+    {
+      "slot": "R25",
+      "reference_id": "220KVT1SB/train/DJI_20260329130214_0011_Z_JPG.rf.vh9RrSbFl0NJ91AIUeD6.JPG#91",
+      "class_id": 5,
+      "class_name": "Earthing Wire",
+      "gallery_bbox_xyxy": [
+        60.31965811965812,
+        1260.2238010657193,
+        209.6803418803419,
+        1399.7761989342807
+      ],
+      "source_crop_size": [
+        1170,
+        1126
+      ],
+      "variant": "tall arched loop at tower top"
+    },
+    {
+      "slot": "R26",
+      "reference_id": "400KVT2SB/train/DJI_20260328163041_0046_Z_JPG.rf.RsnTPPonoYnZ7DyZRqVS.JPG#217",
+      "class_id": 5,
+      "class_name": "Earthing Wire",
+      "gallery_bbox_xyxy": [
+        380.4022263450834,
+        1260.2688588007736,
+        529.4187012987013,
+        1399.7264216634428
+      ],
+      "source_crop_size": [
+        539,
+        517
+      ],
+      "variant": "short curved lead on top plate"
+    },
+    {
+      "slot": "R27",
+      "reference_id": "135KVT2/train/DJI_20260329113547_0042_Z_JPG.rf.XUh0HN0GFc7dU3p24WNW.JPG#61",
+      "class_id": 5,
+      "class_name": "Earthing Wire",
+      "gallery_bbox_xyxy": [
+        710.6612244897959,
+        1270.5386996904024,
+        889.3387755102041,
+        1345.4613003095976
+      ],
+      "source_crop_size": [
+        1960,
+        1292
+      ],
+      "variant": "shallow loop over clamp plate"
+    },
+    {
+      "slot": "R28",
+      "reference_id": "400KVT2SA/train/DJI_20260329095120_0026_Z_JPG.rf.iTbolRTEvJK78fkzxwAI.JPG#130",
+      "class_id": 5,
+      "class_name": "Earthing Wire",
+      "gallery_bbox_xyxy": [
+        1028.9233022254127,
+        1269.0509660574412,
+        1202.968327351041,
+        1390.985134899913
+      ],
+      "source_crop_size": [
+        1393,
+        1149
+      ],
+      "variant": "arch crossing attachment hardware"
+    },
+    {
+      "slot": "R29",
+      "reference_id": "400KVT2SB/train/DJI_20260328162734_0024_Z_JPG.rf.1Tgo9JyU4HLPDyCZyBmW.JPG#333",
+      "class_id": 6,
+      "class_name": "Insulator - Perfect",
+      "gallery_bbox_xyxy": [
+        1346.0438130021914,
+        1228.3291885535084,
+        1360.9255661066472,
+        1393.9411995295964
+      ],
+      "source_crop_size": [
+        1369,
+        2551
+      ],
+      "other_labeled_boxes": [
+        [
+          1330.6654273192112,
+          1208.0,
+          1355.9640248356463,
+          1443.5255194041551
+        ]
+      ],
+      "variant": "long vertical string, distant"
+    },
+    {
+      "slot": "R30",
+      "reference_id": "400KVT2SB/train/DJI_20260328163139_0054_Z_JPG.rf.FJyeW5b3nUmmsZnODdGl.JPG#165",
+      "class_id": 6,
+      "class_name": "Insulator - Perfect",
+      "gallery_bbox_xyxy": [
+        1671.2310777626194,
+        1208.0,
+        1778.8008458390177,
+        1388.7007077326343
+      ],
+      "source_crop_size": [
+        733,
+        763
+      ],
+      "other_labeled_boxes": [],
+      "variant": "brown discs, close-up"
+    },
+    {
+      "slot": "R31",
+      "reference_id": "220KVT2SA/train/DJI_20260329165228_0036_Z_JPG.rf.u8JGwbwPkMma8SHiF1S4.JPG#242",
+      "class_id": 6,
+      "class_name": "Insulator - Perfect",
+      "gallery_bbox_xyxy": [
+        61.605562579013906,
+        1545.091746641075,
+        102.3944374209861,
+        1698.329366602687
+      ],
+      "source_crop_size": [
+        1582,
+        2605
+      ],
+      "other_labeled_boxes": [
+        [
+          115.49178255372946,
+          1548.8383877159308,
+          155.5322376738306,
+          1703.2
+        ],
+        [
+          58.23767383059418,
+          1697.9547024952014,
+          97.15549936788875,
+          1752.0
+        ],
+        [
+          110.62705436156764,
+          1701.7013435700576,
+          149.91908975979774,
+          1752.0
+        ],
+        [
+          155.90644753476613,
+          1685.9654510556622,
+          156.0,
+          1752.0
+        ]
+      ],
+      "variant": "dark ribbed stack"
+    },
+    {
+      "slot": "R32",
+      "reference_id": "400KVT2SA/train/DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG#714",
+      "class_id": 6,
+      "class_name": "Insulator - Perfect",
+      "gallery_bbox_xyxy": [
+        390.63639283508337,
+        1528.4751337579619,
+        569.2941321803582,
+        1592.6270573248407
+      ],
+      "source_crop_size": [
+        1619,
+        785
+      ],
+      "other_labeled_boxes": [
+        [
+          346.29257566399014,
+          1547.8004840764331,
+          363.81341568869675,
+          1655.0
+        ],
+        [
+          328.0,
+          1649.0244968152865,
+          332.03330450895623,
+          1655.0
+        ],
+        [
+          384.4775293390982,
+          1533.5405477707006,
+          562.2790364422484,
+          1597.1587770700637
+        ]
+      ],
+      "variant": "diagonal tension string"
+    },
+    {
+      "slot": "R33",
+      "reference_id": "220KVT2SB/train/DJI_20260329131232_0044_Z_JPG.rf.QQwix2QebDSDss0gmvI3.JPG#241",
+      "class_id": 6,
+      "class_name": "Insulator - Perfect",
+      "gallery_bbox_xyxy": [
+        648.0,
+        1561.9368421052632,
+        802.0740740740741,
+        1698.0631578947368
+      ],
+      "source_crop_size": [
+        324,
+        380
+      ],
+      "other_labeled_boxes": [
+        [
+          648.0,
+          1508.0,
+          804.641975308642,
+          1600.463157894737
+        ]
+      ],
+      "variant": "pale end-on discs at clevis"
+    },
+    {
+      "slot": "R34",
+      "reference_id": "220KVT1SB/train/DJI_20260329130359_0016_Z_JPG.rf.XNAAcYXCIHpRExcSCRpm.JPG#12",
+      "class_id": 6,
+      "class_name": "Insulator - Perfect",
+      "gallery_bbox_xyxy": [
+        1030.7132867132866,
+        1508.0,
+        1209.2867132867132,
+        1652.3692307692309
+      ],
+      "source_crop_size": [
+        286,
+        195
+      ],
+      "other_labeled_boxes": [],
+      "variant": "single cap-and-pin unit"
+    },
+    {
+      "slot": "R35",
+      "reference_id": "220KVT2SB/train/DJI_20260329130943_0036_Z_JPG.rf.45RM09dxq7tazp1vkODX.JPG#3",
+      "class_id": 6,
+      "class_name": "Insulator - Perfect",
+      "gallery_bbox_xyxy": [
+        1363.1851851851852,
+        1583.2227979274612,
+        1578.0,
+        1676.7772020725388
+      ],
+      "source_crop_size": [
+        918,
+        772
+      ],
+      "other_labeled_boxes": [
+        [
+          1355.60348583878,
+          1530.1275129533678,
+          1578.0,
+          1624.4056994818652
+        ],
+        [
+          1288.0,
+          1556.6735751295337,
+          1318.393137254902,
+          1603.7099481865284
+        ],
+        [
+          1288.0,
+          1573.4944041450776,
+          1324.0825708061002,
+          1628.7357512953367
+        ]
+      ],
+      "variant": "parallel dark strings"
+    },
+    {
+      "slot": "R36",
+      "reference_id": "400KVT2SA/train/DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG#711",
+      "class_id": 7,
+      "class_name": "Jumper Cable - Perfect",
+      "gallery_bbox_xyxy": [
+        1636.5246296296295,
+        1536.0883171070932,
+        1882.821512345679,
+        1590.5949304589708
+      ],
+      "source_crop_size": [
+        5184,
+        2876
+      ],
+      "variant": "wide sagging pair across tower"
+    },
+    {
+      "slot": "R37",
+      "reference_id": "135KVT1/train/DJI_20260329113024_0015_Z_JPG.rf.bWn9m9Iq9rD7PnbqLOpg.JPG#81",
+      "class_id": 7,
+      "class_name": "Jumper Cable - Perfect",
+      "gallery_bbox_xyxy": [
+        77.4835069885642,
+        1877.1669902912622,
+        274.913545108005,
+        2007.0
+      ],
+      "source_crop_size": [
+        787,
+        515
+      ],
+      "variant": "cable falling from hardware"
+    },
+    {
+      "slot": "R38",
+      "reference_id": "400KVT2SA/train/DJI_20260329094916_0015_Z_JPG.rf.qX09ns9uD6WMf0UCpvUp.JPG#315",
+      "class_id": 7,
+      "class_name": "Jumper Cable - Perfect",
+      "gallery_bbox_xyxy": [
+        390.79607547169815,
+        1870.6985620915034,
+        569.2039245283019,
+        1984.0
+      ],
+      "source_crop_size": [
+        530,
+        306
+      ],
+      "variant": "tight loops near rings"
+    },
+    {
+      "slot": "R39",
+      "reference_id": "135KVT2/train/DJI_20260329113908_0054_Z_JPG.rf.6iQsyj0380vGbEVnDQdJ.JPG#58",
+      "class_id": 7,
+      "class_name": "Jumper Cable - Perfect",
+      "gallery_bbox_xyxy": [
+        702.6174480712165,
+        1862.5715384615385,
+        857.1710385756675,
+        1997.2564102564102
+      ],
+      "source_crop_size": [
+        337,
+        312
+      ],
+      "variant": "short arc seen from above"
+    },
+    {
+      "slot": "R40",
+      "reference_id": "400KVT2SA/train/DJI_20260329095513_0036_Z_JPG.rf.KvoJd57syFtdgDCYh4tc.JPG#785",
+      "class_id": 7,
+      "class_name": "Jumper Cable - Perfect",
+      "gallery_bbox_xyxy": [
+        990.5366975308642,
+        1899.1445425361155,
+        1251.1064506172838,
+        1978.8229293739969
+      ],
+      "source_crop_size": [
+        5184,
+        3738
+      ],
+      "variant": "deep catenary under crossarm"
+    },
+    {
+      "slot": "R41",
+      "reference_id": "220KVT2SA/train/DJI_20260329165056_0032_Z_JPG.rf.B2hB1CN9NcIDccJqGcPT.JPG#87",
+      "class_id": 8,
+      "class_name": "PG clamp",
+      "gallery_bbox_xyxy": [
+        1338.142857142857,
+        1858.235294117647,
+        1471.857142857143,
+        2001.764705882353
+      ],
+      "source_crop_size": [
+        98,
+        102
+      ],
+      "variant": "two-bolt block on stranded pair"
+    },
+    {
+      "slot": "R42",
+      "reference_id": "135KVT1/train/DJI_20260329113024_0015_Z_JPG.rf.bWn9m9Iq9rD7PnbqLOpg.JPG#83",
+      "class_id": 8,
+      "class_name": "PG clamp",
+      "gallery_bbox_xyxy": [
+        1670.3478260869565,
+        1870.2978723404256,
+        1847.0,
+        1989.7021276595744
+      ],
+      "source_crop_size": [
+        184,
+        188
+      ],
+      "variant": "long four-bolt clamp"
+    },
+    {
+      "slot": "R43",
+      "reference_id": "220KVT2SA/train/DJI_20260329165210_0034_Z_JPG.rf.Di00gPl7n6at3rTAP7aK.JPG#39",
+      "class_id": 8,
+      "class_name": "PG clamp",
+      "gallery_bbox_xyxy": [
+        58.36999999999971,
+        2159.036666666667,
+        176.39535714285657,
+        2301.4325641025644
+      ],
+      "source_crop_size": [
+        140,
+        156
+      ],
+      "variant": "split twin block"
+    },
+    {
+      "slot": "R44",
+      "reference_id": "135KVT2/train/DJI_20260329113458_0036_Z_JPG.rf.HjWb0FAOf2yOVDA6piZN.JPG#92",
+      "class_id": 8,
+      "class_name": "PG clamp",
+      "gallery_bbox_xyxy": [
+        378.57142857142856,
+        2158.5853658536585,
+        513.4285714285714,
+        2301.4146341463415
+      ],
+      "source_crop_size": [
+        238,
+        246
+      ],
+      "variant": "side view, bolts projecting"
+    },
+    {
+      "slot": "R45",
+      "reference_id": "400KVT2SB/train/DJI_20260328162910_0044_Z_JPG.rf.cxlADu9LhipnzGGXSytf.JPG#272",
+      "class_id": 8,
+      "class_name": "PG clamp",
+      "gallery_bbox_xyxy": [
+        698.4552760736196,
+        2158.2361142857144,
+        824.7953987730059,
+        2300.9830857142856
+      ],
+      "source_crop_size": [
+        163,
+        175
+      ],
+      "variant": "wedge block seen from below"
+    },
+    {
+      "slot": "R46",
+      "reference_id": "400KVT2SB/train/DJI_20260328162637_0018_Z_JPG.rf.E4ePeWALt6ekGsk26kwK.JPG#427",
+      "class_id": 9,
+      "class_name": "Vibration Damper",
+      "gallery_bbox_xyxy": [
+        1030.6063211125158,
+        2152.033497536946,
+        1209.3821491782553,
+        2201.1389162561577
+      ],
+      "source_crop_size": [
+        791,
+        406
+      ],
+      "other_labeled_boxes": [
+        [
+          1220.6351453855877,
+          2249.422068965517,
+          1272.0,
+          2264.0
+        ]
+      ],
+      "variant": "dog-bone pair on single conductor"
+    },
+    {
+      "slot": "R47",
+      "reference_id": "400KVT2SA/train/DJI_20260329095825_0049_Z_JPG.rf.GqcteJSiOU7hXgvcC75n.JPG#740",
+      "class_id": 9,
+      "class_name": "Vibration Damper",
+      "gallery_bbox_xyxy": [
+        1334.638353909465,
+        2175.7166081871346,
+        1524.8447736625515,
+        2254.721403508772
+      ],
+      "source_crop_size": [
+        243,
+        171
+      ],
+      "other_labeled_boxes": [
+        [
+          1298.571193415638,
+          2162.738947368421,
+          1485.437366255144,
+          2232.5955555555556
+        ]
+      ],
+      "variant": "two dampers on bundled pair"
+    },
+    {
+      "slot": "R48",
+      "reference_id": "400KVT2SB/train/DJI_20260328162637_0018_Z_JPG.rf.E4ePeWALt6ekGsk26kwK.JPG#430",
+      "class_id": 9,
+      "class_name": "Vibration Damper",
+      "gallery_bbox_xyxy": [
+        1670.8649056603776,
+        2171.5163934426228,
+        1849.2727547169814,
+        2254.804918032787
+      ],
+      "source_crop_size": [
+        265,
+        183
+      ],
+      "other_labeled_boxes": [],
+      "variant": "single weight beside tower"
+    },
+    {
+      "slot": "R49",
+      "reference_id": "400KVT2SB/train/DJI_20260328162623_0015_Z_JPG.rf.p6hynjbEPyvUdn6JNx25.JPG#553",
+      "class_id": 9,
+      "class_name": "Vibration Damper",
+      "gallery_bbox_xyxy": [
+        70.78827018121905,
+        2471.0199737532807,
+        249.30187808896207,
+        2536.185564304462
+      ],
+      "source_crop_size": [
+        607,
+        381
+      ],
+      "other_labeled_boxes": [],
+      "variant": "partly hidden by lattice"
+    },
+    {
+      "slot": "R50",
+      "reference_id": "135KVT1/train/DJI_20260329113118_0019_Z_JPG.rf.yL9tbKZtxAaaFwABjGpS.JPG#68",
+      "class_id": 9,
+      "class_name": "Vibration Damper",
+      "gallery_bbox_xyxy": [
+        390.680412371134,
+        2470.7118644067796,
+        569.319587628866,
+        2530.2881355932204
+      ],
+      "source_crop_size": [
+        388,
+        236
+      ],
+      "other_labeled_boxes": [],
+      "variant": "dark damper over ground"
+    }
+  ],
+  "focus": {
+    "name": "tower2-sitea-jumper-complexity-v1",
+    "class_key": "jumper_perfect",
+    "guidance": [
+      "Trace each visible flexible jumper cable through its bends and visible attachment context. A straight line or tower member alone is not evidence of a jumper.",
+      "Preserve separate parallel jumper cables when their individual paths can be distinguished. Do not merge them merely because their bounding boxes overlap.",
+      "A crossing in the image does not establish a connection. Use visible continuity and termination context; do not invent hidden cable paths behind tower members.",
+      "Use a tight axis-aligned box around the visible extent of each distinguishable cable loop or segment. Curved loops can enclose background inside their boxes.",
+      "Keep insulator strings, corona rings, horns, clamps and dampers in their own ontology classes even when they lie inside a jumper bounding box.",
+      "For occluded, cropped or visually inseparable cables, flag uncertainty or request a detailed crop. Do not duplicate an object to represent alternative interpretations.",
+      "These examples intentionally overrepresent complex Tower 2 Site A layouts. They do not imply that a target contains the same number of cables or the same routing."
+    ],
+    "gallery_path": "jumper-context-gallery.png",
+    "panels": [
+      {
+        "slot": "J1",
+        "selection_note": "Dense multi-level loops crossing the tower framework",
+        "source_crop_size": [
+          4566,
+          3243
+        ],
+        "labels": [
+          {
+            "label": "J1.1",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1042",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              70.05418309242225,
+              235.95214307739744,
+              570.0042049934298,
+              356.84970706136295
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J1.2",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1043",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              77.13950941743322,
+              236.61967314215232,
+              563.6290407358739,
+              348.90040086339803
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J1.3",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1045",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              203.35418309242226,
+              167.82201665124884,
+              434.45422689443717,
+              239.11748381128584
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J1.4",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1046",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              206.05361366622864,
+              167.88985507246377,
+              431.9476127901883,
+              239.1568300955905
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J1.5",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1047",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              115.18545773105565,
+              10.0,
+              527.7285151116952,
+              93.78452050570459
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J1.6",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1048",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              123.63272010512483,
+              10.0,
+              522.6962768287341,
+              78.70810977489978
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J1.7",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1082",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              207.51060008760405,
+              324.23706444650014,
+              424.3911081909768,
+              389.9792784458835
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J1.8",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1083",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              212.6786246167324,
+              327.20974406413814,
+              420.8144984669295,
+              386.98624730188095
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J1.9",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1095",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              229.02728865527817,
+              10.199444958371878,
+              413.0122207621551,
+              48.40740055504163
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J1.10",
+            "reference_id": "400KVT2SA/train/DJI_20260329095645_0042_Z_JPG.rf.p7HdoqIJsTCa2zcnVWiC.JPG#1096",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              232.024091108191,
+              10.0,
+              413.9817345597898,
+              46.471292013567684
+            ],
+            "touches_source_edge": true
+          }
+        ]
+      },
+      {
+        "slot": "J2",
+        "selection_note": "Oblique view with parallel loops partly obscured by lattice members",
+        "source_crop_size": [
+          3875,
+          3888
+        ],
+        "labels": [
+          {
+            "label": "J2.1",
+            "reference_id": "400KVT2SA/train/DJI_20260329095410_0031_Z_JPG.rf.NEp9yrIr5L2rgdNIpZKi.JPG#42",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              690.0,
+              264.8593621399177,
+              1076.7663638709678,
+              411.1718106995885
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J2.2",
+            "reference_id": "400KVT2SA/train/DJI_20260329095410_0031_Z_JPG.rf.NEp9yrIr5L2rgdNIpZKi.JPG#43",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              690.0,
+              274.58621399176957,
+              1070.5682503225808,
+              444.1333333333333
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J2.3",
+            "reference_id": "400KVT2SA/train/DJI_20260329095410_0031_Z_JPG.rf.NEp9yrIr5L2rgdNIpZKi.JPG#44",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              747.8267793548387,
+              293.087037037037,
+              1040.971153548387,
+              378.9164609053498
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J2.4",
+            "reference_id": "400KVT2SA/train/DJI_20260329095410_0031_Z_JPG.rf.NEp9yrIr5L2rgdNIpZKi.JPG#45",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              690.0,
+              10.0,
+              1033.5687638709678,
+              82.01378600823045
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J2.5",
+            "reference_id": "400KVT2SA/train/DJI_20260329095410_0031_Z_JPG.rf.NEp9yrIr5L2rgdNIpZKi.JPG#57",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              690.0,
+              10.0,
+              1031.219122580645,
+              74.63631687242798
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J2.6",
+            "reference_id": "400KVT2SA/train/DJI_20260329095410_0031_Z_JPG.rf.NEp9yrIr5L2rgdNIpZKi.JPG#58",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              747.56168,
+              292.18734567901237,
+              1041.0459251612904,
+              387.2275720164609
+            ],
+            "touches_source_edge": false
+          }
+        ]
+      },
+      {
+        "slot": "J3",
+        "selection_note": "Side view of parallel cables descending from termination hardware",
+        "source_crop_size": [
+          3180,
+          2156
+        ],
+        "labels": [
+          {
+            "label": "J3.1",
+            "reference_id": "400KVT2SA/train/DJI_20260329095529_0037_Z_JPG.rf.04FDUUuLr7fM2jHqP6K4.JPG#637",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              304.1214937106919,
+              629.0775510204081,
+              580.4199779874215,
+              970.0
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J3.2",
+            "reference_id": "400KVT2SA/train/DJI_20260329095529_0037_Z_JPG.rf.04FDUUuLr7fM2jHqP6K4.JPG#638",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              359.13955031446545,
+              629.6775510204081,
+              589.4059748427674,
+              970.0
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J3.3",
+            "reference_id": "400KVT2SA/train/DJI_20260329095529_0037_Z_JPG.rf.04FDUUuLr7fM2jHqP6K4.JPG#639",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              10.0,
+              599.7142857142857,
+              432.9908522012579,
+              875.0938775510203
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J3.4",
+            "reference_id": "400KVT2SA/train/DJI_20260329095529_0037_Z_JPG.rf.04FDUUuLr7fM2jHqP6K4.JPG#640",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              10.0,
+              605.3142857142857,
+              422.92114779874214,
+              874.3734693877552
+            ],
+            "touches_source_edge": true
+          }
+        ]
+      },
+      {
+        "slot": "J4",
+        "selection_note": "Overlapping cable paths near insulator and ring assemblies",
+        "source_crop_size": [
+          4549,
+          3888
+        ],
+        "labels": [
+          {
+            "label": "J4.1",
+            "reference_id": "400KVT2SA/train/DJI_20260329094928_0016_Z_JPG.rf.kvZCag1U5LwvmJblpTaX.JPG#243",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              690.0,
+              750.3315843621399,
+              998.0490217630248,
+              938.3206790123456
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J4.2",
+            "reference_id": "400KVT2SA/train/DJI_20260329094928_0016_Z_JPG.rf.kvZCag1U5LwvmJblpTaX.JPG#244",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              896.8887118047923,
+              839.9397119341563,
+              1143.2588700813367,
+              939.5689300411523
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J4.3",
+            "reference_id": "400KVT2SA/train/DJI_20260329094928_0016_Z_JPG.rf.kvZCag1U5LwvmJblpTaX.JPG#258",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              893.4708507364255,
+              830.7617283950617,
+              1149.7447680808968,
+              955.6366255144032
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J4.4",
+            "reference_id": "400KVT2SA/train/DJI_20260329094928_0016_Z_JPG.rf.kvZCag1U5LwvmJblpTaX.JPG#259",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              690.0011321169487,
+              530.0,
+              1048.4191690481425,
+              613.7618312757202
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J4.5",
+            "reference_id": "400KVT2SA/train/DJI_20260329094928_0016_Z_JPG.rf.kvZCag1U5LwvmJblpTaX.JPG#260",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              690.0,
+              530.0,
+              1043.2748296328864,
+              611.7836419753087
+            ],
+            "touches_source_edge": true
+          }
+        ]
+      },
+      {
+        "slot": "J5",
+        "selection_note": "Frontal view of paired loops around the central support",
+        "source_crop_size": [
+          5184,
+          2806
+        ],
+        "labels": [
+          {
+            "label": "J5.1",
+            "reference_id": "400KVT2SA/train/DJI_20260329095513_0036_Z_JPG.rf.KvoJd57syFtdgDCYh4tc.JPG#784",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              51.491898148148145,
+              1129.2079436920883,
+              630.4000000000001,
+              1305.615053456878
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J5.2",
+            "reference_id": "400KVT2SA/train/DJI_20260329095513_0036_Z_JPG.rf.KvoJd57syFtdgDCYh4tc.JPG#785",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              58.92835648148149,
+              1129.3517106200998,
+              624.6390046296297,
+              1302.379661439772
+            ],
+            "touches_source_edge": false
+          },
+          {
+            "label": "J5.3",
+            "reference_id": "400KVT2SA/train/DJI_20260329095513_0036_Z_JPG.rf.KvoJd57syFtdgDCYh4tc.JPG#786",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              10.0,
+              1327.293325017819,
+              670.0,
+              1395.128414112616
+            ],
+            "touches_source_edge": true
+          },
+          {
+            "label": "J5.4",
+            "reference_id": "400KVT2SA/train/DJI_20260329095513_0036_Z_JPG.rf.KvoJd57syFtdgDCYh4tc.JPG#787",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              10.0,
+              1335.2895652173913,
+              670.0,
+              1407.0
+            ],
+            "touches_source_edge": true
+          }
+        ]
+      },
+      {
+        "slot": "J6",
+        "selection_note": "Side view of an individual loop beside a suspension string",
+        "source_crop_size": [
+          3774,
+          2428
+        ],
+        "labels": [
+          {
+            "label": "J6.1",
+            "reference_id": "400KVT2SA/train/DJI_20260329095758_0047_Z_JPG.rf.gGBWzcmnl5fVdVh6rJhe.JPG#1033",
+            "class_id": 7,
+            "gallery_bbox_xyxy": [
+              760.7217806041335,
+              1120.8479200988468,
+              1350.0,
+              1442.7084019769359
+            ],
+            "touches_source_edge": true
+          }
+        ]
+      }
+    ]
+  }
+}

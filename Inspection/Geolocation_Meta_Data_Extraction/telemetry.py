@@ -1,184 +1,314 @@
-"""Per-frame camera position read from the DJI `djmd` timed-metadata track in an MP4.
+"""Normalized telemetry for a drone video or still image.
 
-DJI writes one metadata sample per video frame. The samples are protobuf without a public
-schema, but the GPS submessage is unambiguous: field 6 carries latitude and longitude as
-radian doubles and altitude as millimetres. The atoms are walked directly here, so neither
-ffprobe nor exiftool is required.
+Parsing is the source module's job: `djmd` for the metadata track of a DJI clip,
+`dji_image` for the XMP and EXIF a DJI still carries. Both hand over samples in the same
+shape, and this module turns them into records in one fixed schema, in three separate
+steps: `_scale` converts to the schema's units, `_check` drops and names values that
+cannot be real, and `_record` assembles the record. A video gives one record per frame;
+an image gives one record, for frame 0.
 
-References:
-- ISO/IEC 14496-12, ISO base media file format -- the moov/trak/mdia/minf/stbl atom tree,
-  the stsz/stsc/stco/co64 sample tables and the 64-bit `size == 1` header form walked below.
-- Apple, QuickTime File Format Specification, "Movie Atoms" -- the freely readable
-  description of those same sample tables:
-  https://developer.apple.com/library/archive/documentation/QuickTime/QTFF/QTFFChap2/qtff2.html
-- Registered box and handler types, including the `meta` handler this track carries:
-  https://mp4ra.org/
-- Protocol Buffers encoding -- the varints and wire types read in `_varint` and `_fields`:
-  https://protobuf.dev/programming-guides/encoding/
-- The DJI `djmd` payload itself has no published schema. Field 6.4/6.5/6.6 is read off this
-  firmware's own files, which is why `_sample_fix` range-checks what it decodes.
+Media that carries no telemetry of its own can have it in a JSON file beside it. The
+media's own telemetry always comes first; the file is read only when there is none. A
+file may hold finished records in this schema, one for an image or one in each frame of a
+clip, which are used as they are. A clip's per-frame file without them is handed over by
+`telemetry_json` as samples, like the other sources.
+
+Conventions of the record:
+- Angles are degrees. `flight.heading` and `gimbal.yaw` run clockwise from north in
+  [0, 360). Pitch is positive nose-up (camera-up for the gimbal), roll positive
+  right-side-down. Aircraft and gimbal angles are kept apart; neither stands in for the
+  other.
+- `gps.altitude` is the absolute altitude the positioning block reports, `flight.altitude`
+  the aircraft's own absolute altitude where the source gives one, and
+  `flight.relative_altitude` the height above the takeoff point. They are different
+  quantities and none is derived from another.
+- Speeds are m/s; `flight.vertical_speed` is positive upwards.
+- `timestamp` is seconds from a clip's first sample by the device's own clock, and
+  `device_time_us` is that clock as stored. A telemetry file has no device clock; its
+  `timestamp` is the frame's time from the start of the clip. An image has neither; its
+  `captured_at` is the capture time as the camera wrote it.
+- `rangefinder.returns` lists every laser range a video sample holds, without saying
+  which is the aimed target. An image names its target instead: `rangefinder.distance`
+  and the target's position.
+- A value that is unavailable is None, never zero.
+
+The raw metadata is not copied from a video: it stays in the original file, and every
+record names the sample it was read from in `raw_metadata_reference`. An image's XMP
+attributes are few, so they are kept with its record under `raw_xmp`.
 """
 
+import json
 import math
-import struct
 from pathlib import Path
 
+from ..config import MEDIA_VIDEO
+from . import dji_image, djmd, telemetry_json
 
-def _atoms(f, off, end):
-    while off < end:
-        f.seek(off)
-        hdr = f.read(8)
-        if len(hdr) < 8:
-            return
-        size, typ = struct.unpack(">I4s", hdr)
-        typ, body = typ.decode("latin1"), off + 8
-        if size == 1:
-            size = struct.unpack(">Q", f.read(8))[0]
-            body = off + 16
-        if size == 0:
-            size = end - off
-        yield typ, body, off + size
-        off += size
-
-
-def _find(f, path, off, end):
-    for typ, body, stop in _atoms(f, off, end):
-        if typ != path[0]:
-            continue
-        if len(path) == 1:
-            return body, stop
-        hit = _find(f, path[1:], body + 4 if typ == "meta" else body, stop)
-        if hit:
-            return hit
-    return None
+# A value outside its range cannot be what the field says it is.
+RANGES = {
+    "camera.exposure_time": (1e-9, math.inf),
+    "camera.iso": (1, math.inf),
+    "camera.f_number": (0.1, math.inf),
+    "camera.focal_length": (0.1, math.inf),
+    "camera.digital_zoom": (0.1, math.inf),
+    "gps.latitude": (-90, 90),
+    "gps.longitude": (-180, 180),
+    "flight.pitch": (-90, 90),
+    "flight.roll": (-180, 180),
+    "flight.heading": (-180, 360),
+    "gimbal.pitch": (-180, 180),
+    "gimbal.roll": (-180, 180),
+    "gimbal.yaw": (-180, 360),
+    "rangefinder.target_latitude": (-90, 90),
+    "rangefinder.target_longitude": (-180, 180),
+}
 
 
-def _meta_samples(path):
-    """Raw bytes of every sample in the MP4's timed-metadata track, in frame order."""
-    size = Path(path).stat().st_size
-    with open(path, "rb") as f:
-        moov = _find(f, ["moov"], 0, size)
-        if not moov:
-            return
-        for b, e in [(bb, ee) for t, bb, ee in _atoms(f, *moov) if t == "trak"]:
-            hdlr = _find(f, ["mdia", "hdlr"], b, e)
-            f.seek(hdlr[0])
-            if f.read(12)[8:12] != b"meta":
-                continue
-            stbl = _find(f, ["mdia", "minf", "stbl"], b, e)
-            tabs = {t: (bb, ee) for t, bb, ee in _atoms(f, *stbl)}
-            f.seek(tabs["stsz"][0]); f.read(4)
-            fixed, count = struct.unpack(">II", f.read(8))
-            sizes = ([fixed] * count if fixed
-                     else list(struct.unpack(f">{count}I", f.read(4 * count))))
-            key = "stco" if "stco" in tabs else "co64"
-            f.seek(tabs[key][0]); f.read(4)
-            n_chunks = struct.unpack(">I", f.read(4))[0]
-            wide = key == "co64"
-            offsets = list(struct.unpack(f">{n_chunks}{'Q' if wide else 'I'}",
-                                         f.read((8 if wide else 4) * n_chunks)))
-            f.seek(tabs["stsc"][0]); f.read(4)
-            stsc = [struct.unpack(">III", f.read(12))
-                    for _ in range(struct.unpack(">I", f.read(4))[0])]
-            plan, si = [], 0
-            for i, (first_chunk, per_chunk, _) in enumerate(stsc):
-                last = stsc[i + 1][0] - 1 if i + 1 < len(stsc) else n_chunks
-                for chunk in range(first_chunk, last + 1):
-                    o = offsets[chunk - 1]
-                    for _ in range(per_chunk):
-                        if si >= count:
-                            break
-                        plan.append((o, sizes[si]))
-                        o += sizes[si]
-                        si += 1
-            for o, n in plan:
-                f.seek(o)
-                yield f.read(n)
-            return
+def _empty_record():
+    """The schema, with every value unavailable."""
+    return {
+        "media_id": None,
+        "media_type": None,
+        "frame_index": None,
+        "timestamp": None,
+        "captured_at": None,
+        "device_time_us": None,
+        "sample_index": None,
+        "interpolated": False,
+        "camera": {"make": None, "model": None, "serial_number": None, "firmware": None,
+                   "width": None, "height": None, "focal_length": None,
+                   "exposure_time": None, "iso": None, "f_number": None,
+                   "digital_zoom": None},
+        "gps": {"latitude": None, "longitude": None, "altitude": None},
+        "flight": {"heading": None, "pitch": None, "roll": None, "altitude": None,
+                   "relative_altitude": None, "ground_speed": None,
+                   "vertical_speed": None, "velocity_north": None, "velocity_east": None},
+        "gimbal": {"yaw": None, "pitch": None, "roll": None},
+        "rangefinder": {"distance": None, "unit": "m", "valid": None, "returns": None,
+                        "target_latitude": None, "target_longitude": None,
+                        "target_altitude": None},
+        "metadata_source": [],
+        "raw_metadata_reference": None,
+        "validation_status": None,
+        "issues": [],
+    }
 
 
-def _varint(buf, i):
-    val = shift = 0
-    while True:
-        byte = buf[i]
-        i += 1
-        val |= (byte & 0x7F) << shift
-        shift += 7
-        if not byte & 0x80:
-            return val, i
+def _scale(sample, fields):
+    """{schema field: value in the schema's unit}, from the units the file holds.
 
-
-def _fields(buf):
-    """Yield (field_number, wire_type, payload) for one protobuf message."""
-    i = 0
-    while i < len(buf):
-        key, i = _varint(buf, i)
-        fn, wt = key >> 3, key & 7
-        if wt == 0:
-            val, i = _varint(buf, i)
-            yield fn, wt, val
-        elif wt == 1:
-            yield fn, wt, buf[i:i + 8]; i += 8
-        elif wt == 2:
-            n, i = _varint(buf, i)
-            yield fn, wt, buf[i:i + n]; i += n
-        elif wt == 5:
-            yield fn, wt, buf[i:i + 4]; i += 4
-        else:
-            return
-
-
-def _sample_fix(sample):
-    """(lat_deg, lon_deg, alt_m) from one telemetry sample, or None.
-
-    The radians-and-millimetres reading below is an assumption about this firmware,
-    not something the file states. A sample whose decoded coordinate cannot be one
-    is rejected rather than passed on: were another firmware to write plain degrees,
-    `math.degrees` would turn a valid 20.8 into 1192, and an unchecked value like
-    that travels all the way to the HUD looking perfectly ordinary.
+    `fields` is the source's field table. Rounding removes the binary noise of the
+    multiplication (3535 * 0.1 is not 353.5); adding zero turns the -0.0 a negative factor
+    makes of zero into 0.0.
     """
-    for fn, wt, payload in _fields(sample):
-        if fn != 6 or wt != 2:  # 6 = GPS submessage
-            continue
-        lat = lon = alt = None
-        for sub_fn, sub_wt, sub in _fields(payload):
-            if sub_wt == 1 and sub_fn in (4, 5):
-                value = math.degrees(struct.unpack("<d", sub)[0])
-                lat, lon = (value, lon) if sub_fn == 4 else (lat, value)
-            elif sub_wt == 0 and sub_fn == 6:
-                alt = sub / 1000.0
-        if lat is not None and lon is not None:
-            if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
-                return None                       # not a coordinate under this reading
-            return lat, lon, alt
-    return None
+    return {name: None if sample[name] is None else round(sample[name] * factor, 9) + 0
+            for name, (_, _, _, factor, _) in fields.items()}
 
 
-def load_camera_track(video_path):
-    """Per-frame [(lat, lon, alt_m)], index = frame number. Empty if no telemetry."""
-    track, n_samples, rejected = [], 0, 0
+def _check(values):
+    """Issues found in one frame's values. An impossible value is set to None."""
+    issues = []
+    for name, value in values.items():
+        if value is None:
+            issues.append(f"{name} missing")
+        elif name in RANGES and not RANGES[name][0] <= value <= RANGES[name][1]:
+            issues.append(f"{name} out of range: {value}")
+            values[name] = None
+    return issues
+
+
+def _record(values, sample, header):
+    """The schema record for one frame, from its checked values."""
+    record = _empty_record()
+    for name, value in values.items():
+        section, key = name.split(".")
+        record[section][key] = value
+
+    for key in ("make", "model", "serial_number", "firmware", "width", "height"):
+        record["camera"][key] = header[key] if header else None
+
+    flight, gimbal = record["flight"], record["gimbal"]
+    if flight["heading"] is not None:
+        flight["heading"] = round(flight["heading"] % 360.0, 1)
+    if gimbal["yaw"] is not None:
+        gimbal["yaw"] = round(gimbal["yaw"] % 360.0, 1)
+    if flight["velocity_north"] is not None and flight["velocity_east"] is not None:
+        flight["ground_speed"] = round(
+            math.hypot(flight["velocity_north"], flight["velocity_east"]), 3)
+
+    # What a source hands over outside its field table.
+    returns = sample["rangefinder_returns_mm"]
+    if returns is not None:
+        record["rangefinder"]["returns"] = [round(r / 1000, 3) for r in returns if r > 0]
+    if sample.get("rangefinder_valid") is not None:
+        record["rangefinder"]["valid"] = sample["rangefinder_valid"]
+    record["captured_at"] = sample.get("captured_at")
+    record["timestamp"] = sample.get("timestamp")
+    if "raw_xmp" in sample:
+        record["raw_xmp"] = sample["raw_xmp"]
+    return record
+
+
+def _fields_report(frames, source):
+    """Where each schema field came from, and which ones this media never carries."""
+    report = {name: {"source": source.source_label(name), "original_unit": original_unit,
+                     "unit": unit}
+              for name, (_, _, original_unit, _, unit) in source.FIELDS.items()}
+    report |= source.OTHER_FIELDS
+    if "flight.velocity_north" in source.FIELDS:
+        report["flight.ground_speed"] = {
+            "source": "derived from flight.velocity_north and flight.velocity_east",
+            "original_unit": "m/s", "unit": "m/s"}
+
+    unavailable = [f"{section}.{key}"
+                   for section in ("camera", "gps", "flight", "gimbal", "rangefinder")
+                   for key in _empty_record()[section]
+                   if all(frame[section][key] is None for frame in frames)]
+    return {"provided": report, "unavailable": unavailable}
+
+
+def _read_telemetry_file(telemetry_path):
+    """The parsed JSON telemetry file. Raises ValueError when it is not a JSON object."""
+    name = Path(telemetry_path).name
     try:
-        for sample in _meta_samples(video_path):
-            n_samples += 1
-            fix = _sample_fix(sample)
-            rejected += fix is None
-            track.append(fix)
-    except Exception as exc:                      # unknown layout -> fall back
-        print("telemetry parse failed:", exc)
-        return []
+        content = json.loads(Path(telemetry_path).read_text())
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{name} is not a readable JSON file: {exc}") from exc
+    if not isinstance(content, dict):
+        raise ValueError(f"{name} holds no telemetry: it is not a JSON object")
+    return content
 
-    # Samples were found but none decoded to a coordinate: the track is there and the
-    # GPS submessage is laid out differently. Say so loudly -- returning an empty track
-    # would report this as "no telemetry", which is a different and misleading problem.
-    if n_samples and rejected == n_samples:
+
+def _finished_records(holders, media):
+    """The result for a telemetry file that holds finished records.
+
+    Each of `holders` holds one record in this module's schema, on its own or under a
+    "telemetry" key: the file itself when it describes one image, or each of its frames
+    when it describes a clip. Such a record is typically the one extracted from the
+    recording the media was cut or saved from. It is used as it is, for the frame its
+    holder numbers (`frame_number`) or else its place in the file; its `sample_index` and
+    `raw_metadata_reference` still name where it came from. Raises ValueError when a
+    holder has no such record.
+    """
+    name = media["telemetry_file"]
+    blocks = ("camera", "gps", "flight", "gimbal")
+    frames = []
+    for index, holder in enumerate(holders):
+        record = holder.get("telemetry", holder)
+        is_record = isinstance(record, dict) and all(isinstance(record.get(block), dict)
+                                                     for block in blocks)
+        if not is_record:
+            raise ValueError(f"{name} holds no telemetry: it needs either a \"frames\" list, "
+                             f"or one record with the blocks {', '.join(blocks)}, on its "
+                             "own or under a \"telemetry\" key")
+        status = record.get("validation_status")
+        if status not in ("valid", "partial", "invalid"):
+            raise ValueError(f"{name}: the record has no validation_status")
+        media[status] += 1
+        frames.append(record | {"frame_index": holder.get("frame_number", index)})
+
+    camera = frames[0]["camera"]
+    media.update(metadata_source=frames[0].get("metadata_source", []), frames=len(frames),
+                 width=camera.get("width"), height=camera.get("height"))
+    return {"media": media, "fields": {"provided": {}, "unavailable": []}, "frames": frames}
+
+
+def extract_telemetry(media_path, media_type, media_id, telemetry_path=None):
+    """Telemetry for every frame of a video, or for an image.
+
+    The media's own telemetry is used when it carries any. When it carries none and
+    `telemetry_path` names a JSON file, the telemetry is read from that file instead, and
+    `media` names the file under `telemetry_file`.
+
+    Returns {"media": ..., "fields": ..., "frames": [...]}. For a video, `frames` holds one
+    record per metadata sample, and each sample belongs to the frame whose index it
+    carries, so no interpolation takes place. For an image it holds the one record of
+    frame 0. `fields` records the source and units of every field. Media with no
+    telemetry of either kind returns no frames and an empty `metadata_source`.
+
+    Raises ValueError when a file cannot be read, when the telemetry file holds no
+    telemetry, or when a video's samples are present but none of them holds a usable
+    position: that means the payload is laid out differently from what `djmd.FIELDS`
+    describes, and nothing decoded from it should be trusted.
+    """
+    name = Path(media_path).name
+    media = {"media_id": media_id, "media_type": media_type, "file": name,
+             "telemetry_file": None, "metadata_source": [], "device": None, "width": None,
+             "height": None, "fps": None, "frames": 0, "valid": 0, "partial": 0,
+             "invalid": 0}
+
+    is_video = media_type == MEDIA_VIDEO
+    source = djmd if is_video else dji_image
+    header, samples = djmd.read_track(media_path) if is_video \
+        else dji_image.read_image(media_path)
+
+    # The media carries none of its own, so the file beside it is read in its place.
+    if not samples and telemetry_path is not None:
+        content = _read_telemetry_file(telemetry_path)
+        media["telemetry_file"] = Path(telemetry_path).name
+        file_frames = content.get("frames")
+        if file_frames is None:
+            return _finished_records([content], media)
+        if not (isinstance(file_frames, list)
+                and all(isinstance(frame, dict) for frame in file_frames)):
+            raise ValueError(f"{media['telemetry_file']}: \"frames\" must be a list of "
+                             "frame objects")
+        # Frames that each carry their finished record need no reading of their own.
+        if file_frames and all("telemetry" in frame for frame in file_frames):
+            return _finished_records(file_frames, media)
+        source = telemetry_json
+        header, samples = telemetry_json.read_frames(content)
+
+    if not samples:
+        return {"media": media, "fields": {"provided": {}, "unavailable": []},
+                "frames": []}
+
+    fps = header["fps"] if header else None
+    frame_us = 1e6 / fps if fps else None
+    start_us = previous_us = None
+    frames = []
+    for index, sample in enumerate(samples):
+        values = _scale(sample, source.FIELDS)
+        issues = [sample["error"]] if sample["error"] else _check(values)
+        record = _record(values, sample, header)
+
+        # Each sample names its own frame, so that is what ties telemetry to video.
+        frame_index = sample["frame_index"]
+        if frame_index is None:
+            frame_index = index
+        elif frame_index != index:
+            issues.append(f"sample {index} carries frame index {frame_index}")
+
+        device_us = sample["device_time_us"]
+        if device_us is not None:
+            start_us = device_us if start_us is None else start_us
+            step = None if previous_us is None else device_us - previous_us
+            if step is not None and frame_us and abs(step - frame_us) > frame_us / 2:
+                issues.append(f"device time step {step / 1000:.1f} ms, "
+                              f"expected {frame_us / 1000:.1f} ms")
+            previous_us = device_us
+            record["timestamp"] = round((device_us - start_us) / 1e6, 6)
+
+        has_position = (record["gps"]["latitude"] is not None
+                        and record["gps"]["longitude"] is not None)
+        status = "invalid" if not has_position else "partial" if issues else "valid"
+        record.update(
+            media_id=media_id, media_type=media_type, frame_index=frame_index,
+            device_time_us=device_us, sample_index=index, metadata_source=source.SOURCES,
+            raw_metadata_reference=source.REFERENCE.format(index=index),
+            validation_status=status, issues=issues)
+        media[status] += 1
+        frames.append(record)
+
+    if source is djmd and media["invalid"] == len(frames):
         raise ValueError(
-            f"{Path(video_path).name}: {n_samples} telemetry samples found, not one of them "
-            "holding a usable coordinate. Field 6.4/6.5 is not radian latitude/longitude in "
-            "this firmware -- re-identify the fields before trusting anything it reports."
-        )
-    if rejected:
-        print(f"  {rejected} of {n_samples} samples rejected as out-of-range coordinates")
+            f"{name}: {len(frames)} telemetry samples found, not one of them holding a "
+            "usable position. The djmd fields are not laid out as djmd.FIELDS describes "
+            "in this firmware -- re-identify them before trusting anything it reports.")
 
-    while track and track[-1] is None:
-        track.pop()
-    return track
+    media.update(metadata_source=source.SOURCES, frames=len(frames), fps=fps,
+                 width=header["width"] if header else None,
+                 height=header["height"] if header else None,
+                 device={k: header[k] for k in ("make", "model", "serial_number",
+                                                "firmware")} if header else None)
+    return {"media": media, "fields": _fields_report(frames, source), "frames": frames}

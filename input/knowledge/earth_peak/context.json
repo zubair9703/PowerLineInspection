@@ -1,0 +1,307 @@
+{
+  "format": "earth-peak-knowledge-v3",
+  "selection": "whole_tower_frames_only",
+  "gallery_paths_relative_to": "this knowledge folder",
+  "counts": {
+    "towers": 7,
+    "earth_peaks": 8
+  },
+  "annotation_contract": {
+    "geometry": "keypoint",
+    "coordinate_system": "reference-gallery.png pixels; origin at upper left",
+    "class_namespace": "standalone earth-peak ontology; ID 0 is not component ID 0",
+    "export_note": "coco_id/yolo_id reserve class mappings only. No box or pose training labels are generated.",
+    "display_crops": "full original frames only; no cropped or zoomed images",
+    "gallery_markers": "plain yellow dots with scenario descriptions below each image; no tower names or direction labels"
+  },
+  "gallery_path": "reference-gallery.png",
+  "examples": [
+    {
+      "reference_id": "E1",
+      "slot": "R1",
+      "class_id": 0,
+      "class_name": "Earth Peak",
+      "annotation_type": "keypoint",
+      "gallery_keypoint_xy": [
+        270.0,
+        21.065740740740743
+      ],
+      "scenario": {
+        "title": "Single apex near the frame edge",
+        "description": "Slender structure against vegetation and buildings."
+      }
+    },
+    {
+      "reference_id": "E2",
+      "slot": "R2",
+      "class_id": 0,
+      "class_name": "Earth Peak",
+      "annotation_type": "keypoint",
+      "gallery_keypoint_xy": [
+        818.0729166666667,
+        16.642592592592592
+      ],
+      "scenario": {
+        "title": "Single apex beside a canal",
+        "description": "Angled view with overlapping wires and crossarms."
+      }
+    },
+    {
+      "reference_id": "E3",
+      "slot": "R3",
+      "class_id": 0,
+      "class_name": "Earth Peak",
+      "annotation_type": "keypoint",
+      "gallery_keypoint_xy": [
+        1273.1770833333333,
+        90.4050925925926
+      ],
+      "scenario": {
+        "title": "Single apex over a road background",
+        "description": "A tapered mast rises above several crossarms."
+      }
+    },
+    {
+      "reference_id": "E4",
+      "slot": "R4",
+      "class_id": 0,
+      "class_name": "Earth Peak",
+      "annotation_type": "keypoint",
+      "gallery_keypoint_xy": [
+        1881.5364583333333,
+        115.90324074074074
+      ],
+      "scenario": {
+        "title": "Single apex against textured scrub",
+        "description": "Thin structural members blend with the background."
+      }
+    },
+    {
+      "reference_id": "E5",
+      "slot": "R5",
+      "class_id": 0,
+      "class_name": "Earth Peak",
+      "annotation_type": "keypoint",
+      "gallery_keypoint_xy": [
+        271.69270833333337,
+        490.04907407407404
+      ],
+      "scenario": {
+        "title": "Single apex against open ground",
+        "description": "Broad crossarms sit below the narrow mast."
+      }
+    },
+    {
+      "reference_id": "E6",
+      "slot": "R6",
+      "class_id": 0,
+      "class_name": "Earth Peak",
+      "annotation_type": "keypoint",
+      "gallery_keypoint_xy": [
+        818.3333333333334,
+        434.36944444444447
+      ],
+      "scenario": {
+        "title": "Single apex with faint latticework",
+        "description": "Dense ground texture reduces structural contrast."
+      }
+    },
+    {
+      "reference_id": "E7",
+      "slot": "R7",
+      "class_id": 0,
+      "class_name": "Earth Peak",
+      "annotation_type": "keypoint",
+      "gallery_keypoint_xy": [
+        1313.5416666666667,
+        437.23148148148147
+      ],
+      "scenario": {
+        "title": "Two distinct peaks on one tower",
+        "description": "Each yellow point marks a separate earth peak."
+      }
+    },
+    {
+      "reference_id": "E8",
+      "slot": "R7",
+      "class_id": 0,
+      "class_name": "Earth Peak",
+      "annotation_type": "keypoint",
+      "gallery_keypoint_xy": [
+        1363.8020833333335,
+        439.8333333333333
+      ],
+      "scenario": {
+        "title": "Two distinct peaks on one tower",
+        "description": "Each yellow point marks a separate earth peak."
+      }
+    }
+  ],
+  "focus": null,
+  "tower_context": {
+    "gallery_path": "reference-gallery.png",
+    "panels": [
+      {
+        "slot": "R1",
+        "gallery_image_xyxy": [
+          20,
+          13,
+          520,
+          294
+        ],
+        "scenario": {
+          "title": "Single apex near the frame edge",
+          "description": "Slender structure against vegetation and buildings."
+        },
+        "gallery_keypoints": [
+          {
+            "reference_id": "E1",
+            "xy": [
+              270.0,
+              21.065740740740743
+            ]
+          }
+        ]
+      },
+      {
+        "slot": "R2",
+        "gallery_image_xyxy": [
+          560,
+          13,
+          1060,
+          294
+        ],
+        "scenario": {
+          "title": "Single apex beside a canal",
+          "description": "Angled view with overlapping wires and crossarms."
+        },
+        "gallery_keypoints": [
+          {
+            "reference_id": "E2",
+            "xy": [
+              818.0729166666667,
+              16.642592592592592
+            ]
+          }
+        ]
+      },
+      {
+        "slot": "R3",
+        "gallery_image_xyxy": [
+          1100,
+          13,
+          1600,
+          294
+        ],
+        "scenario": {
+          "title": "Single apex over a road background",
+          "description": "A tapered mast rises above several crossarms."
+        },
+        "gallery_keypoints": [
+          {
+            "reference_id": "E3",
+            "xy": [
+              1273.1770833333333,
+              90.4050925925926
+            ]
+          }
+        ]
+      },
+      {
+        "slot": "R4",
+        "gallery_image_xyxy": [
+          1640,
+          13,
+          2140,
+          294
+        ],
+        "scenario": {
+          "title": "Single apex against textured scrub",
+          "description": "Thin structural members blend with the background."
+        },
+        "gallery_keypoints": [
+          {
+            "reference_id": "E4",
+            "xy": [
+              1881.5364583333333,
+              115.90324074074074
+            ]
+          }
+        ]
+      },
+      {
+        "slot": "R5",
+        "gallery_image_xyxy": [
+          20,
+          393,
+          520,
+          674
+        ],
+        "scenario": {
+          "title": "Single apex against open ground",
+          "description": "Broad crossarms sit below the narrow mast."
+        },
+        "gallery_keypoints": [
+          {
+            "reference_id": "E5",
+            "xy": [
+              271.69270833333337,
+              490.04907407407404
+            ]
+          }
+        ]
+      },
+      {
+        "slot": "R6",
+        "gallery_image_xyxy": [
+          560,
+          393,
+          1060,
+          674
+        ],
+        "scenario": {
+          "title": "Single apex with faint latticework",
+          "description": "Dense ground texture reduces structural contrast."
+        },
+        "gallery_keypoints": [
+          {
+            "reference_id": "E6",
+            "xy": [
+              818.3333333333334,
+              434.36944444444447
+            ]
+          }
+        ]
+      },
+      {
+        "slot": "R7",
+        "gallery_image_xyxy": [
+          1100,
+          393,
+          1600,
+          674
+        ],
+        "scenario": {
+          "title": "Two distinct peaks on one tower",
+          "description": "Each yellow point marks a separate earth peak."
+        },
+        "gallery_keypoints": [
+          {
+            "reference_id": "E7",
+            "xy": [
+              1313.5416666666667,
+              437.23148148148147
+            ]
+          },
+          {
+            "reference_id": "E8",
+            "xy": [
+              1363.8020833333335,
+              439.8333333333333
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

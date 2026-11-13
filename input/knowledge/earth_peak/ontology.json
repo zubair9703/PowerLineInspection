@@ -1,0 +1,32 @@
+{
+  "name": "powerline_earth_peaks",
+  "version": "powerline-earth-peaks-v2",
+  "classes": [
+    {
+      "id": 0,
+      "key": "earth_peak",
+      "name": "Earth Peak",
+      "definition": "The tower's upper structural peak at the earth-wire support location, represented by the apex or top attachment point in the inspection frame. Mark each distinct peak separately. The target is the structural peak, not the curved earthing-wire loop, an overhead wire span, a phase crossarm, or the whole tower. The supplied reference annotations are points, not bounding boxes.",
+      "aliases": [
+        "Earth peak",
+        "EarthPeak",
+        "earth_peak"
+      ],
+      "appearance_notes": [
+        "A single-peak tower has one central, tapered lattice apex. Identify the peak where the narrow mast ends above the crossarms.",
+        "A twin-peak tower has two distinct structural peaks. Both belong to the earth_peak class and receive separate points. They can overlap in an oblique view.",
+        "Close views show converging steel members ending at a small plate or attachment assembly. Some examples have an arched bonding lead beside or above that assembly; the wire loop is a separate component.",
+        "Recognize the structural apex from the tower geometry even when the earth wire is not visible.",
+        "Use the top structural attachment point, not the highest pixel of an arched wire. Preserve the supplied earth-peak location when reusing the exact inspection frame; do not move it to fit a model's tower box.",
+        "Viewing angle changes the apparent spacing and overlap of peaks, wires, and crossarms.",
+        "The reference gallery contains seven whole-tower images with eight plain point markers and short scenario descriptions.",
+        "Phase insulators and crossarms may dominate a view; locate the tapered structural apex separately.",
+        "A peak can lie near the image edge. Visible extent is limited; do not infer unseen steelwork.",
+        "These references describe identity and location, not condition. Missing wires, damage, health status, and hidden geometry are not established by an empty detection list or an unclear view."
+      ],
+      "example_images": [],
+      "coco_id": 0,
+      "yolo_id": 0
+    }
+  ]
+}

@@ -1,28 +1,21 @@
-"""Business operations on inspection runs.
-
-Routes and Temporal activities call this layer only; it owns the ordering of repository
-calls and the meaning of each status transition.
-"""
+"""Business operations on inspections and the media rows they own."""
 
 from datetime import datetime, timezone
 
-from ..Models import STATUS_COMPLETED, STATUS_FAILED, STATUS_RUNNING
-from ..Repositories import FrameDetectionRepository, InspectionRepository
+from ..Models import (STATUS_COMPLETED, STATUS_FAILED, STATUS_NOT_PROCESSED, STATUS_PENDING,
+                      STATUS_RUNNING)
+from ..Repositories import InspectionMediaRepository, InspectionRepository
+
+
+class DuplicateInspection(Exception):
+    """The inspection ID is already taken by an inspection that did not fail."""
 
 
 class InspectionService:
     def __init__(self, session):
         self.session = session
         self.inspections = InspectionRepository(session)
-        self.frames = FrameDetectionRepository(session)
-
-    def create_inspection(self, video_path, source_geojson_path, workflow_id=None):
-        return self.inspections.create(video_path, source_geojson_path, workflow_id)
-
-    def attach_workflow(self, inspection_id, workflow_id):
-        """Record which workflow was started for this run."""
-        return self.inspections.update(self._require(inspection_id),
-                                       {"workflow_id": workflow_id})
+        self.media = InspectionMediaRepository(session)
 
     def get_inspection(self, inspection_id):
         return self.inspections.get(inspection_id)
@@ -30,62 +23,72 @@ class InspectionService:
     def list_inspections(self, limit=50, offset=0):
         return self.inspections.list(limit, offset)
 
-    def get_frames(self, inspection_id, limit=200, offset=0):
-        return self.frames.list_for_inspection(inspection_id, limit, offset)
-
-    def count_frames(self, inspection_id):
-        return self.frames.count_for_inspection(inspection_id)
-
     def _require(self, inspection_id):
         inspection = self.inspections.get(inspection_id)
         if inspection is None:
             raise LookupError(f"inspection {inspection_id} does not exist")
         return inspection
 
-    def mark_running(self, inspection_id, workflow_id, run_id, device):
-        return self.inspections.update(self._require(inspection_id), {
-            "status": STATUS_RUNNING,
-            "workflow_id": workflow_id,
-            "run_id": run_id,
-            "device": device,
-            "error": None,
-        })
+    def start_inspection(self, inspection_id, source_path):
+        """Open the inspection of a dataset.
 
-    def save_video_properties(self, inspection_id, properties):
-        return self.inspections.update(self._require(inspection_id), {
-            "fps": properties["fps"],
-            "width": properties["width"],
-            "height": properties["height"],
-            "frame_count": properties["frame_count"],
-        })
-
-    def save_telemetry_summary(self, inspection_id, summary):
-        return self.inspections.update(self._require(inspection_id), dict(summary))
-
-    def save_results(self, inspection_id, detection_summary, records):
-        """Store the per-frame detections and the run totals, and complete the run.
-
-        Frames are cleared first so a retried activity does not collide with the rows its
-        previous attempt already wrote.
+        An ID that is already in use is never overwritten. The one exception is an
+        inspection that failed: it is reopened, so a dataset can be corrected and sent
+        again, and the media that had already completed are kept.
         """
-        inspection = self._require(inspection_id)
-        self.frames.delete_for_inspection(inspection_id)
-        written = self.frames.bulk_insert(inspection_id, records)
-        self.inspections.update(inspection, {
-            "frames_processed": detection_summary["frames_processed"],
-            "frames_with_tower": detection_summary["frames_with_tower"],
-            "tower_detections": detection_summary["tower_detections"],
-            "circuit_detections": detection_summary["circuit_detections"],
-            "output_video_path": detection_summary["output_video_path"],
-            "device": detection_summary.get("device"),
-            "status": STATUS_COMPLETED,
-            "completed_at": datetime.now(timezone.utc),
+        existing = self.inspections.get(inspection_id)
+        if existing is None:
+            return self.inspections.create(inspection_id, source_path)
+        if existing.status != STATUS_FAILED:
+            raise DuplicateInspection(f"inspection {inspection_id} already exists with status "
+                                      f"{existing.status}; it is not started again")
+        return self.inspections.update(existing, {
+            "source_path": source_path,
+            "status": STATUS_PENDING,
+            "error": None,
+            "completed_at": None,
         })
-        return written
 
-    def mark_failed(self, inspection_id, error):
+    def attach_workflow(self, inspection_id, workflow_id):
+        """Record which workflow was started for this inspection."""
+        return self.inspections.update(self._require(inspection_id),
+                                       {"workflow_id": workflow_id})
+
+    def register_media(self, inspection_id, local_path, media):
+        """Give every media file of the ingested dataset its row, and mark it running.
+
+        `media` is what `list_media` returned for the local copy. A file that already has
+        a row, from an earlier attempt, keeps it. A file routed to no model is recorded
+        as not processed, unless an earlier attempt completed it. Returns the rows in the
+        order of `media`.
+        """
+        self.inspections.update(self._require(inspection_id),
+                                {"status": STATUS_RUNNING, "local_path": local_path})
+        rows = []
+        for item in media:
+            row = self.media.get_by_path(inspection_id, item["media_path"])
+            if row is None:
+                row = self.media.create(inspection_id, {
+                    "media_path": item["media_path"],
+                    "media_type": item["media_type"],
+                    "category": item["category"],
+                    "spectrum": item["spectrum"],
+                    "status": STATUS_PENDING if item["route"] else STATUS_NOT_PROCESSED,
+                })
+            elif item["route"] is None and row.status != STATUS_COMPLETED:
+                self.media.update(row, {"status": STATUS_NOT_PROCESSED, "error": None})
+            rows.append(row)
+        return rows
+
+    def save_result(self, inspection_id, result_path):
+        """Record where the inspection's final document was written."""
+        return self.inspections.update(self._require(inspection_id),
+                                       {"result_path": result_path})
+
+    def finish_inspection(self, inspection_id, error=None):
+        """Close the inspection: completed, or failed with what went wrong."""
         return self.inspections.update(self._require(inspection_id), {
-            "status": STATUS_FAILED,
+            "status": STATUS_FAILED if error else STATUS_COMPLETED,
             "error": error,
             "completed_at": datetime.now(timezone.utc),
         })

@@ -1,4 +1,4 @@
-"""Stage 2 as a workflow of its own: the circuit and phase model over one clip.
+"""Stage 2 as a workflow of its own: the circuit and phase model over one image or video.
 
 Started as a child of InspectionWorkflow once the tower pass has written its boxes,
 which this stage is keyed off.

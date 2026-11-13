@@ -31,6 +31,8 @@ def check_temporal():
 def check_postgres():
     from sqlalchemy import text
 
+    from Database import Models    # noqa: F401 -- importing registers every table
+    from Database.base import Base
     from Database.session import engine
     try:
         with engine.connect() as connection:
@@ -38,13 +40,14 @@ def check_postgres():
                 text("select current_database(), current_user")).one()
             tables = connection.execute(text(
                 "select tablename from pg_tables where schemaname='public'")).scalars().all()
-        missing = {"inspections", "frame_detections"} - set(tables)
+        missing = set(Base.metadata.tables) - set(tables)
         if missing:
             record("postgres", False,
                    f"connected as {user}@{db}, missing tables: {sorted(missing)}"
                    " -- run: alembic upgrade head")
         else:
-            record("postgres", True, f"{user}@{db} with both tables present")
+            record("postgres", True,
+                   f"{user}@{db} with all {len(Base.metadata.tables)} tables present")
     except Exception as exc:
         record("postgres", False, f"{settings.POSTGRES_HOST}:{settings.POSTGRES_PORT}: {exc}")
 

@@ -24,8 +24,9 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - ../Models:/app/Models:ro
-      - ../uploads:/app/uploads
+      - ../Data:/app/Data:ro
+      - ../input:/app/input
+      - ../output:/app/output
       - ../runs:/app/runs
     extra_hosts:
       - "host.docker.internal:host-gateway"
