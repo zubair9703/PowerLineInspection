@@ -116,6 +116,24 @@ def call_usage(response):
     }
 
 
+def describe_reply(response):
+    """What a reply without a tool call held instead, for the error that reports it."""
+    parts = []
+    status = getattr(response, "status", None)
+    if status and status != "completed":
+        details = getattr(response, "incomplete_details", None)
+        reason = getattr(details, "reason", None)
+        parts.append(f"status {status}" + (f" ({reason})" if reason else ""))
+    for item in response.output:
+        if item.type != "message":
+            parts.append(item.type)             # reasoning, for example
+            continue
+        for content in item.content:
+            text = getattr(content, "text", None) or getattr(content, "refusal", None)
+            parts.append(f"{content.type} {text[:300]!r}" if text else content.type)
+    return "; ".join(parts) or "an empty reply"
+
+
 class OpenAIAgent:
     """One conversation with the vision model about one image.
 
@@ -157,9 +175,6 @@ class OpenAIAgent:
         self._start()
         while self.turns_used < self.config.openai_max_turns:
             call = self._ask()
-            if call is None:
-                raise ComponentError("the vision model answered without calling a tool, "
-                                     "so it submitted no annotations")
             openai_output = self._run_tool(call)
             if openai_output is not None:
                 logger.info("vision model finished %s in %d calls", self.image_id,
@@ -189,8 +204,15 @@ class OpenAIAgent:
                              self._budget(), self.detector)]
 
     def _ask(self):
-        """Send the new messages and return the tool call the model made, or None."""
-        options = {"tools": TOOL_DEFINITIONS, "parallel_tool_calls": False, "store": True}
+        """Send the new messages and return the tool call the model made.
+
+        The model has to call one of its tools on every turn. Left to choose, it now and
+        then ends a turn with a written answer instead, which is no result. A reply that
+        still holds no tool call, such as a refusal or one cut short, raises
+        ComponentError saying what it held.
+        """
+        options = {"tools": TOOL_DEFINITIONS, "parallel_tool_calls": False, "store": True,
+                   "tool_choice": "required"}
         if self.previous_response_id is not None:
             options["previous_response_id"] = self.previous_response_id
         # On the last turn the model must submit, so the paid work ends with annotations.
@@ -211,7 +233,10 @@ class OpenAIAgent:
             self.on_progress(self.turns_used, self.config.openai_max_turns)
 
         calls = [item for item in response.output if item.type == "function_call"]
-        return calls[0] if calls else None
+        if not calls:
+            raise ComponentError("the vision model answered without calling a tool, so it "
+                                 f"submitted no annotations. Its reply: {describe_reply(response)}")
+        return calls[0]
 
     def _run_tool(self, call):
         """Run the tool the model asked for and queue its result as the next message.

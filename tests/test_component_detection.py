@@ -36,8 +36,13 @@ class FakeClient:
     def _create(self, **request):
         self.requests.append(request)
         name, arguments = self.tool_calls.pop(0)
-        call = SimpleNamespace(type="function_call", name=name, call_id=f"call_{len(self.requests)}",
-                               arguments=json.dumps(arguments))
+        if name == "written answer":            # the model replies in text, with no tool call
+            call = SimpleNamespace(type="message", content=[
+                SimpleNamespace(type="output_text", text=arguments)])
+        else:
+            call = SimpleNamespace(type="function_call", name=name,
+                                   call_id=f"call_{len(self.requests)}",
+                                   arguments=json.dumps(arguments))
         # As OpenAI reports it: a later call re-reads the conversation so far from cache.
         cached = 0 if len(self.requests) == 1 else 800
         usage = SimpleNamespace(input_tokens=1000, output_tokens=50,
@@ -187,3 +192,13 @@ def test_a_failing_detector_leaves_the_image_to_the_vision_model(image_path, kno
 def test_validation_rejects_detections_that_are_not_valid(detection):
     with pytest.raises(ComponentError):
         validate_detections([detection], ONTOLOGY, width=400, height=200)
+
+
+def test_the_model_must_call_a_tool_and_a_written_answer_is_reported(image_path, knowledge):
+    client = FakeClient(submit((0, [10, 10, 50, 40])))
+    run(image_path, knowledge, client)
+    assert client.requests[0]["tool_choice"] == "required"
+
+    client = FakeClient(("written answer", "I found two insulators near the top."))
+    with pytest.raises(ComponentError, match="output_text 'I found two insulators"):
+        run(image_path, knowledge, client)
