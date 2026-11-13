@@ -101,10 +101,12 @@ def test_every_still_goes_to_one_place_on_the_tower():
     assert (by_name["body"]["collection"], by_name["body"]["direction"]) == ("tower_body", "W")
     assert by_name["no_telemetry"]["reason"] == "no telemetry for this image"
 
+    folder = "s3://bucket/RawDataset/Test/400KV_Tower_1_Site_A"
     document = build_inspection("TOWER_1-400KV-SITE_A-TEST", "400KV_Tower_1_Site_A",
-                                "400KV Tower 1 Site A", stills, assignment)
+                                "400KV Tower 1 Site A", stills, assignment, folder)
     validate_inspection(document, [s["image_path"] for s in stills])
     tower = document["tower"]
+    assert tower["s3_path"] == folder
     assert [c["circuit_id"] for c in tower["circuits"]] == ["Circuit_W", "Circuit_E"]
     assert tower["summary"]["image_counts"] == {"phase": 12, "earth_peak": 1, "tower_body": 1,
                                                 "unassigned": 2}

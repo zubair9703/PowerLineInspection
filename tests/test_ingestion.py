@@ -5,7 +5,7 @@ import json
 import pytest
 
 from Inspection.Input_Ingestion.dataset import (COMPONENTS, MARKER, TOWER_PHASE, list_media,
-                                                prepare_local_dataset)
+                                                path_in_source, prepare_local_dataset)
 from Inspection.Input_Ingestion.inspection_id import normalize_inspection_id, parse_dataset_name
 
 
@@ -103,3 +103,14 @@ def test_local_folder_of_another_dataset_is_not_overwritten(tmp_path):
     unmarked.mkdir()
     with pytest.raises(ValueError, match="not completed by an ingestion"):
         prepare_local_dataset(source, unmarked)
+
+
+def test_a_file_of_an_s3_dataset_is_named_by_its_s3_path():
+    local = "/app/input/TOWER_1-400KV-SITE_A-KAMALANGA"
+    image = local + "/image/RGB/DJI_0001_Z.JPG"
+
+    assert path_in_source(image, local, "s3://bucket/RawDataset/Kamalanga/400KV_Tower_1_Site_A/") \
+        == "s3://bucket/RawDataset/Kamalanga/400KV_Tower_1_Site_A/image/RGB/DJI_0001_Z.JPG"
+    # A dataset from a folder on the server gives the file name only, never a local path.
+    assert path_in_source(image, local, "/app/Data/Kamalanga/400KV_Tower_1_Site_A") \
+        == "DJI_0001_Z.JPG"

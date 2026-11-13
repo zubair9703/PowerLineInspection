@@ -73,7 +73,7 @@ are missing, run the migrations from step 3.
 
 ## 5. Start the backend
 
-On your machine:
+Directly:
 
 ```bash
 uv run --env-file .env python main.py
@@ -94,6 +94,56 @@ models and knowledge from `S3_PATH` into `input/` if they are not there yet.
 - API: http://localhost:8000
 - API pages to try the endpoints: http://localhost:8000/docs
 - Temporal UI, to watch a run: http://localhost:8080
+
+### Using a GPU in Docker (NVIDIA, Linux)
+
+To let the container use the NVIDIA GPU, remove the `#` in front of the
+`deploy:` block at the bottom of `Deployment/docker-compose.yml`.
+
+If the backend then stops with
+
+```text
+could not select device driver "nvidia" with capabilities: [[gpu]]
+```
+
+Docker has not been set up to pass the GPU to containers. Do this once, on Ubuntu or
+Debian:
+
+```bash
+# 1. The GPU driver must already work: this prints a table naming the GPU
+nvidia-smi
+
+# 2. Add NVIDIA's package repository
+curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg \
+  && curl -s -L https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+    sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+    sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+
+# 3. Install the NVIDIA Container Toolkit
+sudo apt-get update
+sudo apt-get install -y nvidia-container-toolkit
+
+# 4. Connect it to Docker and restart Docker
+sudo nvidia-ctk runtime configure --runtime=docker
+sudo systemctl restart docker
+
+# 5. Confirm a container can see the GPU: this prints the same table as step 1
+sudo docker run --rm --runtime=nvidia --gpus all ubuntu nvidia-smi
+
+# 6. Start the backend again (no --build needed if the image is already built)
+sudo docker compose -f Deployment/docker-compose.yml up
+```
+
+Step 4 restarts Docker, which stops the other containers for a moment. Check with
+`sudo docker ps` that Temporal and PostgreSQL are running again before step 6.
+
+When the backend starts, its log has a line `inference device:`. It should say `cuda`.
+
+On another Linux distribution, steps 2 and 3 differ; see NVIDIA's guide:
+https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html
+
+Without an NVIDIA GPU, leave the `deploy:` block commented out. The backend
+then runs on the CPU.
 
 ## 6. Run an inspection
 
@@ -118,11 +168,11 @@ The dataset folder must look like this:
 
 `Thermal` folders next to each `RGB` folder are allowed and are not processed.
 
-A folder on the server works too, with the region given:
+A folder on the server works too. It must also sit inside the folder of its region:
 
 ```bash
 curl -X POST localhost:8000/inspections -H 'content-type: application/json' \
-  -d '{"source_path": "Data/400KV_Tower_2_Site_B", "region": "Kamalanga"}'
+  -d '{"source_path": "Data/Kamalanga/400KV_Tower_2_Site_B"}'
 ```
 
 ## 7. Follow the run and read the results
@@ -141,6 +191,13 @@ When it is completed, the result is in two places:
 | --- | --- |
 | On the server | `output/<inspection ID>/Inspections.json` |
 | In S3, next to the dataset | `<dataset S3 path>/output/Inspections.json` |
+
+`Inspections.json` gives the S3 path of the tower's folder as `tower.s3_path`, for example
+`s3://powerlinee/RawDataset/Kamalanga/400KV_Tower_2_Site_B`. Every image is named by its
+own S3 path, for example
+`s3://powerlinee/RawDataset/Kamalanga/400KV_Tower_2_Site_B/image/RGB/DJI_..._Z.JPG`. For
+a dataset that came from a folder on the server, `s3_path` is null and an image is named
+by its file name only.
 
 Results of a single file are read by its `id`, which the inspection lists:
 

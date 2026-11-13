@@ -20,7 +20,7 @@ from Database.session import session_scope
 from Inspection.Image_Assignment.assignment import COMPONENT_KEYS, assign_images as assign
 from Inspection.Image_Assignment.inspection_json import build_inspection, validate_inspection
 from Inspection.Input_Ingestion.dataset import (COMPONENTS, IMAGE, RGB, TOWER_IMAGE, list_media,
-                                                prepare_local_dataset)
+                                                path_in_source, prepare_local_dataset)
 from Inspection.Input_Ingestion.s3 import prepare_s3_dataset, upload_output as upload
 from Inspection.config import PipelineConfig
 
@@ -89,6 +89,9 @@ def assign_images(inspection_id: str) -> dict:
     `assignment_audit.json`, the evidence every still was placed on, to
     `runs/<inspection id>/`.
 
+    The document names every image by its S3 path when the dataset came from S3, and
+    by its file name alone otherwise; it holds no path on the backend's own disk.
+
     Nothing is written when no still has component detections, as when component
     detection is switched off: there is nothing to assign then. An inspection without a
     usable image of the tower fails, because no side of the tower can be named.
@@ -102,10 +105,12 @@ def assign_images(inspection_id: str) -> dict:
                 continue
             telemetry = media_service.get_image_telemetry(media.id)
             record = telemetry.record if telemetry else None
+            image_path = path_in_source(media.media_path, inspection.local_path,
+                                        inspection.source_path)
             if media.category == IMAGE:
                 components = media_service.get_component_detection(media.id)
                 stills.append({
-                    "image_path": media.media_path, "width": media.width,
+                    "image_path": image_path, "width": media.width,
                     "height": media.height, "telemetry": record,
                     "detections": components.openai_detections if components else None})
             elif media.status == STATUS_COMPLETED:
@@ -116,14 +121,16 @@ def assign_images(inspection_id: str) -> dict:
                     "earth_peak_source": peaks and (
                         f"OpenAI vision model ({peaks.openai_model}) on the tower "
                         "reference image; no confidence is given"),
-                    "image_path": media.media_path, "width": media.width,
+                    "image_path": image_path, "width": media.width,
                     "height": media.height, "telemetry": record,
                     "tower_boxes": frame.tower_boxes,
                     "tower_confidences": frame.tower_confidences,
                     "circuit_boxes": frame.circuit_boxes,
                     "circuit_confidences": frame.circuit_confidences,
                     "phase_keypoints": frame.phase_keypoints})
-        tower_id = Path(inspection.source_path).name
+        tower_id = Path(inspection.source_path.rstrip("/")).name
+        s3_path = (inspection.source_path.rstrip("/")
+                   if inspection.source_path.startswith("s3://") else None)
 
     if not any(still["detections"] is not None for still in stills):
         return {"result_path": None, "reason": "no still has component detections"}
@@ -132,7 +139,7 @@ def assign_images(inspection_id: str) -> dict:
     try:
         assignment = assign(references, stills, config)
         document = build_inspection(inspection_id, tower_id, tower_id.replace("_", " "),
-                                    stills, assignment)
+                                    stills, assignment, s3_path)
         validate_inspection(document, [still["image_path"] for still in stills])
     except ValueError as exc:
         raise ApplicationError(str(exc), non_retryable=True) from exc

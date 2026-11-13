@@ -99,6 +99,20 @@ def list_media(root):
     return media
 
 
+def path_in_source(media_path, local_path, source_path):
+    """How a file of the local copy is named outside the backend.
+
+    A dataset that came from S3 is known to everyone else by its S3 path, so a file of
+    it is named by its own S3 path: the dataset's path and the file's place in it. A
+    file of a dataset that came from a folder on the server is named by its file name
+    alone. A path on the backend's own disk is never given out.
+    """
+    if not source_path.startswith("s3://"):
+        return Path(media_path).name
+    relative = Path(media_path).relative_to(local_path).as_posix()
+    return f"{source_path.rstrip('/')}/{relative}"
+
+
 def dataset_files(root):
     """The size of every file of a dataset by its relative path, hidden files left out."""
     root = Path(root)

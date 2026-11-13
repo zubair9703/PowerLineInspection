@@ -31,24 +31,25 @@ async def start_inspection(body: InspectionCreate, session=Depends(get_session))
     """Start the inspection of a dataset.
 
     The dataset is named by its S3 path, s3://bucket/.../<region>/<dataset>, or by a
-    folder on the server. The dataset folder's name gives the tower, voltage and site.
-    The region is the folder above the dataset in an S3 path, unless the request gives
-    one; for a folder on the server the request has to give it. Together they make the
-    inspection ID. Nothing is downloaded or inferred here: the workflow brings the
-    dataset in, checks it against the input contract and runs its media, and reports
-    what it finds on the inspection.
+    folder on the server, .../<region>/<dataset>. Everything the inspection ID needs is
+    read from that path: the dataset folder's name gives the tower, voltage and site, and
+    the folder it is stored in is its region. Nothing is downloaded or inferred here: the
+    workflow brings the dataset in, checks it against the input contract and runs its
+    media, and reports what it finds on the inspection.
     """
-    region = body.region
     if body.source_path.startswith("s3://"):
         source = body.source_path.rstrip("/")
-        folders = source.removeprefix("s3://").split("/")
-        name = folders[-1]
-        if region is None and len(folders) > 2:     # bucket, ..., region, dataset
-            region = folders[-2]
+        bucket, *folders = source.removeprefix("s3://").split("/")
     else:
         path = Path(body.source_path)
         source = str(path if path.is_absolute() else settings.ROOT / path)
-        name = Path(source).name
+        folders = Path(source).parts[1:]            # without the root
+    if len(folders) < 2:
+        raise HTTPException(
+            status_code=422,
+            detail=f"{body.source_path} has no region folder: the dataset has to be "
+                   "inside the folder of its region, as .../<region>/<dataset>")
+    region, name = folders[-2], folders[-1]
     try:
         tower, voltage, site = parse_dataset_name(name)
         inspection_id = normalize_inspection_id(tower, voltage, site, region)

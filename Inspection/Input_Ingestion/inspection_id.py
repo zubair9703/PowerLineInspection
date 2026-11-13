@@ -6,9 +6,9 @@ for example `TOWER_2-400KV-SITE_B-KAMALANGA`. The same ID names the inspection i
 database, its folder under the local input directory and its Temporal workflow.
 
 Tower, voltage and site are read from the dataset folder's name, which is how the
-datasets are named at the source: `400KV_Tower_2_Site_B`. The region is given with the
-request. Nothing is abbreviated or made up: a name that does not carry all the parts is
-rejected.
+datasets are named at the source: `400KV_Tower_2_Site_B`. The region is the folder the
+dataset is stored in. Nothing is abbreviated or made up: a name that does not carry all
+the parts is rejected.
 """
 
 import re

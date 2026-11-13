@@ -2,7 +2,7 @@
 
     inspection_id
     tower
-    ├── tower_id, tower_name, tower_location
+    ├── tower_id, tower_name, s3_path, tower_location
     ├── tower_detection       the reference image: box, score and telemetry
     ├── summary               counts taken from what is actually in the document
     ├── circuits              one per side of the tower
@@ -114,8 +114,11 @@ def summarize(tower, detection_status):
     }
 
 
-def build_inspection(inspection_id, tower_id, tower_name, stills, assignment):
+def build_inspection(inspection_id, tower_id, tower_name, stills, assignment, s3_path=None):
     """The inspection document from the stills and their assignment.
+
+    `s3_path` is the tower's dataset folder in S3, or None for a dataset that did not
+    come from S3.
 
     Image and detection ids are numbered in the order of the document, so building it
     again gives the same ids.
@@ -203,6 +206,7 @@ def build_inspection(inspection_id, tower_id, tower_name, stills, assignment):
     tower = {
         "tower_id": tower_id,
         "tower_name": tower_name,
+        "s3_path": s3_path,
         "tower_location": {"latitude": location.get("latitude"),
                            "longitude": location.get("longitude"), "altitude_m": None},
         "tower_detection": {

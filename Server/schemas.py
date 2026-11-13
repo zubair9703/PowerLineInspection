@@ -6,12 +6,14 @@ from pydantic import BaseModel, ConfigDict
 
 
 class InspectionCreate(BaseModel):
-    # The dataset, named <voltage>_Tower_<id>_Site_<name>: an S3 path
-    # (s3://bucket/.../<region>/<dataset>) or a folder on the server.
+    # A field the request does not have, such as the region of earlier versions, is
+    # refused rather than ignored: the region now comes from the path alone.
+    model_config = ConfigDict(extra="forbid")
+
+    # The dataset, named <voltage>_Tower_<id>_Site_<name>, inside the folder of its region:
+    # an S3 path (s3://bucket/.../<region>/<dataset>) or a folder on the server
+    # (.../<region>/<dataset>).
     source_path: str
-    # Read from the S3 path, where the region is the folder above the dataset; has to be
-    # given for a folder on the server.
-    region: str | None = None
     max_frames: int | None = None       # videos only; the whole clip by default
 
 
