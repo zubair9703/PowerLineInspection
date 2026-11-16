@@ -1,18 +1,22 @@
 """What the backend fetches from S3: the folders it needs before it can run, and the
 inspection datasets.
 
-The model weights and the knowledge packs live under the input folder, as `Models/` and
-`knowledge/`. A folder that is already on disk is used as it is. One that is missing is
-downloaded from the same place under the S3 path:
+The model weights, the knowledge packs and the files of the inspection report (severity
+table, defect class mapping, logos) live under the input folder, as `Models/`,
+`knowledge/` and `report/`. A folder that is already on disk is used as it is. One that
+is missing is downloaded from the same place under the S3 path:
 
     s3://bucket/folder/Models/...       ->  input/Models/...
     s3://bucket/folder/knowledge/...    ->  input/knowledge/...
+    s3://bucket/folder/report/...       ->  input/report/...
 
 An inspection dataset is named by its own S3 path, s3://bucket/.../<region>/<dataset>,
 and is downloaded to the input folder under its inspection ID. When the inspection is
-done, its final document is uploaded back into the dataset's folder, under `output/`:
+done, its final document and its report are uploaded back into the dataset's folder,
+under `output/`:
 
-    output/<inspection ID>/Inspections.json  ->  s3://bucket/.../<dataset>/output/Inspections.json
+    output/<inspection ID>/Inspections.json       ->  s3://bucket/.../<dataset>/output/Inspections.json
+    output/<inspection ID>/<tower>_inspection_report.pdf  ->  .../<dataset>/output/<the same name>
 
 That `output/` folder is the backend's own, and is not part of the dataset when it is
 downloaded again.
@@ -30,7 +34,7 @@ from botocore.exceptions import ClientError
 
 from .dataset import complete_copy, empty_partial, list_media, reusable_copy
 
-FOLDERS = ("Models", "knowledge")
+FOLDERS = ("Models", "knowledge", "report")
 OUTPUT_FOLDER = "output"        # in a dataset's S3 folder: what the backend uploaded
 
 
@@ -84,7 +88,7 @@ def download_files(client, bucket, prefix, names, directory):
 
 def ensure_input_folders(input_dir, s3_path, access_key_id, secret_access_key,
                          folders=FOLDERS):
-    """Make sure the model and knowledge folders are in `input_dir`.
+    """Make sure the model, knowledge and report folders are in `input_dir`.
 
     `folders` are their names, the same under `input_dir` and under `s3_path`. A folder
     that exists and holds files is used. A missing one is downloaded from `s3_path`

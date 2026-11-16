@@ -13,6 +13,8 @@ You need:
   - Temporal on port `7233` (its UI on `8080`), on the Docker network `temporal-network`
   - PostgreSQL on port `5433`, with a database called `INSPECTION_DB`
 - [uv](https://docs.astral.sh/uv/) and Python 3.12
+- Google Chrome or Chromium, to print the inspection report. The Docker image has it
+  already; you only need it when you start the backend directly.
 
 Start Temporal and PostgreSQL with `docker compose up -d` in each of their folders.
 
@@ -28,11 +30,12 @@ Then fill in `.env`:
 | Setting | What to put |
 | --- | --- |
 | `POSTGRES_*`, `TEMPORAL_*` | leave as they are, unless your ports or credentials differ |
-| `S3_PATH` | the S3 folder that holds the models and knowledge, for example `s3://powerlinee/backend/` |
+| `S3_PATH` | the S3 folder that holds the models, the knowledge and the report's files, for example `s3://powerlinee/backend/` |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | the keys for that bucket |
 | `OPENAI_API_KEY` | your OpenAI key, needed for component and earth-peak detection |
 | `COMPONENT_DETECTION_ENABLED` | `true` to detect components on the zoomed images |
 | `EARTH_PEAK_DETECTION_ENABLED` | `true` to locate the earth peaks on the image of the tower |
+| `CHROME_PATH` | only if Chrome or Chromium is not found by itself: the path of its program |
 
 Component and earth-peak detection send images to OpenAI and are billed. Leave both
 `false` to run without any cost.
@@ -89,7 +92,8 @@ Use one or the other, not both: they share port `8000`. In Docker on macOS the m
 run on the CPU, which is slow.
 
 The backend is ready when it prints `worker polling`. On the first start it downloads the
-models and knowledge from `S3_PATH` into `input/` if they are not there yet.
+models, the knowledge and the report's files from `S3_PATH` into `input/` if they are
+not there yet.
 
 - API: http://localhost:8000
 - API pages to try the endpoints: http://localhost:8000/docs
@@ -185,12 +189,25 @@ curl localhost:8000/inspections/TOWER_2-400KV-SITE_B-KAMALANGA   # one, with its
 The `status` goes from `pending` to `running` to `completed`. If it ends as `failed`,
 `error` says why.
 
-When it is completed, the result is in two places:
+When it is completed, there are two results: `Inspections.json`, and the inspection
+report for the client, a PDF named `<tower folder>_inspection_report.pdf`. Both are in
+two places:
 
 | Where | Path |
 | --- | --- |
-| On the server | `output/<inspection ID>/Inspections.json` |
-| In S3, next to the dataset | `<dataset S3 path>/output/Inspections.json` |
+| On the server | `output/<inspection ID>/` |
+| In S3, next to the dataset | `<dataset S3 path>/output/` |
+
+The inspection also gives both paths, as `result_path` and `report_path`.
+
+The report covers the circuit phases and the earth peaks. To change how a defect is
+rated, or the logos in the page headers, edit the files in `input/report/`:
+
+| File | What it holds |
+| --- | --- |
+| `defect_severity.json` | every defect with its severity: Critical, Major or Minor |
+| `defect_classes.yaml` | which detected class stands for which defect of that table |
+| `logos/` | the logos, as PNG files, shown left to right in name order |
 
 `Inspections.json` gives the S3 path of the tower's folder as `tower.s3_path`, for example
 `s3://powerlinee/RawDataset/Kamalanga/400KV_Tower_2_Site_B`. Every image is named by its
@@ -233,7 +250,7 @@ uv run pytest
 ## Where things are
 
 ```text
-input/      models, knowledge and the downloaded datasets
+input/      models, knowledge, the report's files and the downloaded datasets
 output/     the final Inspections.json of each inspection
 runs/       working files of each run, including the annotated video
 ```

@@ -85,6 +85,11 @@ class InspectionService:
         return self.inspections.update(self._require(inspection_id),
                                        {"result_path": result_path})
 
+    def save_report(self, inspection_id, report_path):
+        """Record where the inspection's report for the client was written."""
+        return self.inspections.update(self._require(inspection_id),
+                                       {"report_path": report_path})
+
     def finish_inspection(self, inspection_id, error=None):
         """Close the inspection: completed, or failed with what went wrong."""
         return self.inspections.update(self._require(inspection_id), {

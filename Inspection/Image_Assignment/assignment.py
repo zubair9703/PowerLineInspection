@@ -11,8 +11,13 @@ The evidence is the still's telemetry, judged against one reference image of the
 - The tower stands where the stills' rangefinder hits gather.
 - A still looks at the side of the tower its rangefinder hit lands on, when the hit is on
   the tower and clearly to one side; otherwise at the side the drone is on.
-- The height it looks at is the altitude of its rangefinder hit, or else of the point
-  where the line of sight through the image centre passes closest to the tower's axis.
+- The height it looks at is the altitude of its rangefinder hit. A still whose
+  rangefinder missed the tower is judged by the line of sight through the image centre,
+  at the distance from the tower's axis where the phases hang: the distance the other
+  stills' rangefinder hits on that side landed at. The phases hang from the cross-arms,
+  in front of the axis, and a camera looking down reads lower the further it is followed.
+  On a side with no such hit, the height is taken where the line of sight passes closest
+  to the axis.
 - The phase levels are the three heights where insulators and corona rings, placed by the
   rangefinder, concentrate. A still aimed between them shows the nearest phase; aimed
   above the top one it shows the tower peak, and with an earthing wire on it an earth
@@ -65,6 +70,7 @@ SAME_LINE, TRIANGULAR, UNRESOLVED = "same_line", "triangular", "unresolved"
 PHASE, EARTH_PEAK, TOWER_BODY, UNASSIGNED = "phase", "earth_peak", "tower_body", "unassigned"
 RANGEFINDER = "rangefinder"
 CLOSEST_APPROACH = "closest approach to tower axis"
+HARDWARE_DISTANCE = "line of sight at the phase hardware's distance from the tower axis"
 
 ABOVE_TOP_PHASE = "aimed above the top phase level (tower peak / earth wire)"
 
@@ -307,11 +313,35 @@ def phase_levels(heights, phase_order, config):
     return dict(zip(phase_order, top_down)), found
 
 
+def hardware_reach(stills, location, yaw, levels, config):
+    """{picture side: metres} from the tower's axis to where its phases hang.
+
+    The median distance from the axis of the rangefinder hits that landed on that side
+    of the tower at the height of the phases. A side without such a hit is left out.
+    """
+    tower_lat, tower_lon = location["latitude"], location["longitude"]
+    bottom = min(levels.values()) - config.band_half_width_m
+    top = max(levels.values()) + config.band_half_width_m
+    distances = {LEFT: [], RIGHT: []}
+    for still in stills:
+        hit = still["telemetry"] and _hit_on_tower(still["telemetry"], location, config)
+        if not hit or hit[2] is None or not bottom <= hit[2] <= top:
+            continue
+        offset = signed_axis_offset_m(tower_lat, tower_lon, yaw, hit[0], hit[1])
+        if abs(offset) >= config.side_min_m:
+            distances[LEFT if offset < 0 else RIGHT].append(
+                haversine_m(tower_lat, tower_lon, hit[0], hit[1]))
+    return {side: statistics.median(values) for side, values in distances.items() if values}
+
+
 # --------------------------------------------------------------------------- assignment
 
 
-def _decide(still, frame, location, levels, levels_found, config):
-    """Where one still goes, as (collection, details, evidence)."""
+def _decide(still, frame, location, levels, levels_found, reach, config):
+    """Where one still goes, as (collection, details, evidence).
+
+    `reach` is how far from the tower's axis the phases hang on each picture side.
+    """
     record, details, evidence = still["telemetry"], {}, {}
 
     def unassigned(reason):
@@ -366,15 +396,19 @@ def _decide(still, frame, location, levels, levels_found, config):
         aim_distance = haversine_m(tower_lat, tower_lon, hit[0], hit[1])
         distance_to_tower = record["rangefinder"]["distance"]
     else:
+        # No rangefinder altitude: follow the line of sight through the image centre to
+        # where the phases hang on this side, or to the tower's axis when that is unknown.
         centre = pixel_ray(record["camera"]["width"] / 2, record["camera"]["height"] / 2,
                            record, config.sensor_width_mm)
+        side_reach = reach.get(side, 0.0)
         range_m = range_to_vertical_line(gps["latitude"], gps["longitude"], centre,
-                                         tower_lat, tower_lon)
+                                         tower_lat, tower_lon, side_reach)
         if range_m is None or range_m <= 0:
             return unassigned("camera facing away from the tower")
         lat, lon, aim_alt = point_along_ray(gps["latitude"], gps["longitude"], drone_alt,
                                             centre, range_m)
-        aim_source = CLOSEST_APPROACH
+        aim_source = HARDWARE_DISTANCE if side_reach else CLOSEST_APPROACH
+        evidence["hardware_reach_m"] = round(side_reach, 1) if side_reach else None
         aim_distance = haversine_m(tower_lat, tower_lon, lat, lon)
         distance_to_tower = round(drone_distance, 1)
     evidence.update({"aim_altitude_m": round(aim_alt, 2), "aim_source": aim_source,
@@ -449,8 +483,8 @@ def assign_images(references, stills, config):
     `image_path`, `width`, `height`, `telemetry` (its record, or None) and `detections`
     (its component detections, or None when none were made).
 
-    Returns the reference and its frame, the tower location, the phase levels and one
-    decision per still: its `collection` and what goes with it (`circuit_id` and `phase`,
+    Returns the reference and its frame, the tower location, the phase levels, how far
+    from the tower's axis the phases hang on each picture side, and one decision per still: its `collection` and what goes with it (`circuit_id` and `phase`,
     the `earth_peak_id`, the tower body's `direction`, or the `reason` it stays
     unassigned), with the evidence the decision was taken on. Raises ValueError when no
     image can serve as the reference.
@@ -459,16 +493,20 @@ def assign_images(references, stills, config):
     stills = sorted(stills, key=lambda still: still["image_path"])
     location = locate_tower(stills, config)
 
-    levels, levels_found = None, []
+    levels, levels_found, reach = None, [], {}
     if location is not None:
         heights = hardware_heights(stills, location, frame["yaw"], config)
         levels, levels_found = phase_levels(heights, frame["phase_order"], config)
+    if levels is not None:
+        reach = hardware_reach(stills, location, frame["yaw"], levels, config)
 
     decisions = []
     for still in stills:
         collection, details, evidence = _decide(still, frame, location, levels,
-                                                levels_found, config)
+                                                levels_found, reach, config)
         decisions.append({"image_path": still["image_path"], "collection": collection,
                           **details, "evidence": evidence})
     return {"reference": reference, "frame": frame, "tower_location": location,
-            "phase_levels": levels, "levels_found": levels_found, "decisions": decisions}
+            "phase_levels": levels, "levels_found": levels_found,
+            "hardware_reach_m": {side: round(metres, 1) for side, metres in reach.items()},
+            "decisions": decisions}

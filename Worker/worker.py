@@ -11,20 +11,22 @@ from temporalio.worker import Worker
 import settings
 from Activities import (annotation_activities, component_activities, dataset_activities,
                         earth_peak_activities, inspection_activities, phase_activities,
-                        tower_activities)
+                        report_activities, tower_activities)
 from Inspection.Input_Ingestion.s3 import ensure_input_folders
 from Inspection.Model.loader import load_model, resolve_device
 from Workflows import (ComponentDetectionWorkflow, EarthPeakDetectionWorkflow,
-                       InspectionDatasetWorkflow, InspectionWorkflow, PhaseDetectionWorkflow,
-                       TowerDetectionWorkflow)
+                       InspectionDatasetWorkflow, InspectionReportWorkflow, InspectionWorkflow,
+                       PhaseDetectionWorkflow, TowerDetectionWorkflow)
 
 WORKFLOWS = [InspectionDatasetWorkflow, InspectionWorkflow, TowerDetectionWorkflow,
-             PhaseDetectionWorkflow, EarthPeakDetectionWorkflow, ComponentDetectionWorkflow]
+             PhaseDetectionWorkflow, EarthPeakDetectionWorkflow, ComponentDetectionWorkflow,
+             InspectionReportWorkflow]
 
 ACTIVITIES = [
     dataset_activities.prepare_dataset,
     dataset_activities.register_media,
     dataset_activities.assign_images,
+    report_activities.create_report,
     dataset_activities.upload_output,
     dataset_activities.finish_dataset,
     inspection_activities.mark_running,
@@ -46,12 +48,13 @@ ACTIVITIES = [
 
 
 async def run_worker():
-    """Fetch the models and knowledge if they are missing, load the models, then poll the
-    task queue until cancelled."""
+    """Fetch the models, the knowledge and the report's files if they are missing, load
+    the models, then poll the task queue until cancelled."""
     downloaded = ensure_input_folders(settings.INPUT_DIR, settings.S3_PATH,
                                       settings.AWS_ACCESS_KEY_ID,
                                       settings.AWS_SECRET_ACCESS_KEY,
-                                      (settings.MODELS_FOLDER, settings.KNOWLEDGE_FOLDER))
+                                      (settings.MODELS_FOLDER, settings.KNOWLEDGE_FOLDER,
+                                       settings.REPORT_FOLDER))
     if downloaded:
         print(f"downloaded from S3: {', '.join(downloaded)}")
 

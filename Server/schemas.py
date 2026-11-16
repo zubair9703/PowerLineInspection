@@ -60,6 +60,7 @@ class InspectionRead(BaseModel):
     source_path: str
     local_path: str | None
     result_path: str | None
+    report_path: str | None
     workflow_id: str | None
     status: str
     error: str | None

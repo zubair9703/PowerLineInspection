@@ -28,6 +28,7 @@ TOWER_WORKFLOW = "TowerDetectionWorkflow"
 PHASE_WORKFLOW = "PhaseDetectionWorkflow"
 COMPONENT_WORKFLOW = "ComponentDetectionWorkflow"
 EARTH_PEAK_WORKFLOW = "EarthPeakDetectionWorkflow"
+REPORT_WORKFLOW = "InspectionReportWorkflow"
 
 
 @dataclass
@@ -44,6 +45,7 @@ class DatasetResult:
     media_total: int                    # every media file of the dataset, thermal included
     media_processed: int                # the files that went through their models
     result_path: str | None = None      # the inspection document; None when it was not built
+    report_path: str | None = None      # the client's report (PDF); None when it was not made
     uploaded: list[str] | None = None   # the S3 paths the output was uploaded to
 
 

@@ -33,13 +33,15 @@ INPUT_DIR = _path("INPUT_DIR", "input")
 OUTPUT_DIR = _path("OUTPUT_DIR", "output")
 RUNS_DIR = _path("RUNS_DIR", "runs")
 
-# The names of the model and knowledge folders, both under INPUT_DIR and under S3_PATH.
+# The names of the model, knowledge and report folders, both under INPUT_DIR and under
+# S3_PATH.
 MODELS_FOLDER = os.getenv("MODEL", "Models")
 KNOWLEDGE_FOLDER = os.getenv("KNOWLEDGE", "knowledge")
+REPORT_FOLDER = os.getenv("REPORT", "report")
 
 # S3: the bucket and folder the backend works under, as s3://bucket/folder, and the keys
-# to read it with. The model weights and knowledge packs are downloaded from there when
-# they are not in INPUT_DIR. Datasets are still read from a local folder.
+# to read it with. The model weights, the knowledge packs and the report's files are
+# downloaded from there when they are not in INPUT_DIR. Datasets are still read from a local folder.
 S3_PATH = os.getenv("S3_PATH", "")
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
 AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
@@ -66,6 +68,16 @@ EARTH_PEAK_DETECTION_ENABLED = os.getenv("EARTH_PEAK_DETECTION_ENABLED",
                                          "false").lower() == "true"
 EARTH_PEAK_KNOWLEDGE_DIR = _path("EARTH_PEAK_KNOWLEDGE_DIR",
                                  INPUT_DIR / KNOWLEDGE_FOLDER / "earth_peak")
+
+# The inspection report for the client, a PDF made from the inspection document. Its
+# severity table, defect class mapping and logos are in the report folder.
+# The pages are printed with headless Chrome or Chromium: CHROME_PATH names the program,
+# and without it the usual places on Linux and macOS are tried.
+REPORT_DIR = _path("REPORT_DIR", INPUT_DIR / REPORT_FOLDER)
+CHROME_CANDIDATES = ("/usr/bin/chromium", "/usr/bin/google-chrome",
+                     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+CHROME_PATH = os.getenv("CHROME_PATH") or next(
+    (path for path in CHROME_CANDIDATES if Path(path).exists()), "")
 
 # API
 API_HOST = os.getenv("API_HOST", "0.0.0.0")

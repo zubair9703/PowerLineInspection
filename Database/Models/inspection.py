@@ -37,6 +37,9 @@ class Inspection(Base):
     # The final inspection document, once the stills have been assigned to the tower.
     result_path: Mapped[str | None] = mapped_column(String(1024))
 
+    # The inspection report for the client, a PDF made from that document.
+    report_path: Mapped[str | None] = mapped_column(String(1024))
+
     workflow_id: Mapped[str | None] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(String(20), default=STATUS_PENDING, index=True)
     error: Mapped[str | None] = mapped_column(Text)

@@ -14,6 +14,8 @@ OBJECTS = {
     "backend/Models/Tower/tower.pt": b"tower weights",
     "backend/Models/Component/components.pt": b"component weights",
     "backend/knowledge/components/ontology.json": b"{}",
+    "backend/report/defect_severity.json": b"[]",
+    "backend/report/logos/logo.png": b"logo",
     "RawDataset/Kamalanga/400KV_Tower_2_Site_B/.DS_Store": b"finder",
     "RawDataset/Kamalanga/400KV_Tower_2_Site_B/Video/RGB/flight.MP4": b"video",
     "RawDataset/Kamalanga/400KV_Tower_2_Site_B/Tower_image/RGB/tower.jpg": b"tower",
@@ -56,15 +58,16 @@ def fake_s3(monkeypatch):
 def test_missing_folders_are_downloaded_and_existing_ones_are_used(tmp_path, fake_s3):
     downloaded = s3.ensure_input_folders(tmp_path, "s3://powerline/backend/", "ID", "SECRET")
 
-    assert downloaded == ["Models", "knowledge"]
+    assert downloaded == ["Models", "knowledge", "report"]
     assert (tmp_path / "Models/Tower/tower.pt").read_bytes() == b"tower weights"
     assert (tmp_path / "knowledge/components/ontology.json").exists()
+    assert (tmp_path / "report/logos/logo.png").read_bytes() == b"logo"
     assert not (tmp_path / "Models.partial").exists()
     assert not (tmp_path / "Models/.DS_Store").exists()     # hidden files stay in the bucket
     assert fake_s3.credentials[0] == ("s3", "ID", "SECRET")
     assert ("powerline", "backend/Models/Tower/tower.pt") in fake_s3.downloads
 
-    # Both folders are on disk now, so S3 is not touched again, and no keys are needed.
+    # The folders are on disk now, so S3 is not touched again, and no keys are needed.
     fake_s3.downloads.clear()
     assert s3.ensure_input_folders(tmp_path, "", "", "") == []
     assert fake_s3.downloads == []

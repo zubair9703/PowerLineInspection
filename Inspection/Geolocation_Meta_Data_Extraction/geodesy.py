@@ -70,12 +70,22 @@ def point_along_ray(lat, lon, alt, ray, range_m):
             alt + range_m * up)
 
 
-def range_to_vertical_line(lat, lon, ray, line_lat, line_lon):
+def range_to_vertical_line(lat, lon, ray, line_lat, line_lon, radius=0.0):
     """Distance along a ray to where it passes closest to a vertical line, such as a
-    tower's axis. Negative when the line is behind; None for a ray straight up or down."""
+    tower's axis. Negative when the line is behind; None for a ray straight up or down.
+
+    With a `radius`, the distance to where the ray first comes within that many metres
+    of the line. A ray that never comes that near, or that starts nearer already, gives
+    its closest approach as before.
+    """
     east, north = local_en_m(lat, lon, line_lat, line_lon)
     ray_east, ray_north, _ = ray
     horizontal_sq = ray_east ** 2 + ray_north ** 2
     if horizontal_sq < 1e-9:
         return None
-    return (east * ray_east + north * ray_north) / horizontal_sq
+    closest = (east * ray_east + north * ray_north) / horizontal_sq
+    miss_sq = east ** 2 + north ** 2 - closest ** 2 * horizontal_sq
+    if radius ** 2 <= miss_sq:
+        return closest
+    entry = closest - math.sqrt((radius ** 2 - miss_sq) / horizontal_sq)
+    return entry if entry > 0 else closest

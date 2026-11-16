@@ -1,0 +1,102 @@
+[
+  {
+    "defects": "Conductor damaged",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Jumper cable damaged",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Earthing wire damaged",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Insulator broken",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Cotter pin missing",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Nuts and bolts missing (critical connection)",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Corona ring missing or severely damaged",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Arcing horn missing or severely damaged",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Vibration damper detached",
+    "severity": "Critical"
+  },
+  {
+    "defects": "Nuts and bolts corroded",
+    "severity": "Major"
+  },
+  {
+    "defects": "Corona ring missing or displaced",
+    "severity": "Major"
+  },
+  {
+    "defects": "Arcing horn misaligned",
+    "severity": "Major"
+  },
+  {
+    "defects": "Conductor locally damaged",
+    "severity": "Major"
+  },
+  {
+    "defects": "Jumper cable locally damaged",
+    "severity": "Major"
+  },
+  {
+    "defects": "Earthing wire partially damaged",
+    "severity": "Major"
+  },
+  {
+    "defects": "Insulator surface damaged",
+    "severity": "Major"
+  },
+  {
+    "defects": "Conductor surface corrosion",
+    "severity": "Minor"
+  },
+  {
+    "defects": "Jumper cable surface corrosion",
+    "severity": "Minor"
+  },
+  {
+    "defects": "Earthing wire surface corrosion",
+    "severity": "Minor"
+  },
+  {
+    "defects": "Corona ring surface corrosion",
+    "severity": "Minor"
+  },
+  {
+    "defects": "Arcing horn surface corrosion",
+    "severity": "Minor"
+  },
+  {
+    "defects": "Vegetation intrusion below clearance limit",
+    "severity": "Minor"
+  },
+  {
+    "defects": "Nearby foundation excavation without instability",
+    "severity": "Minor"
+  },
+  {
+    "defects": "Vibration damper minor displacement",
+    "severity": "Minor"
+  },
+  {
+    "defects": "Nuts and bolts surface corrosion",
+    "severity": "Minor"
+  }
+]

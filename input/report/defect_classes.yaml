@@ -1,0 +1,30 @@
+# How the inspection report reads severity, together with defect_severity.json (the
+# severity table) in this folder.
+
+# A component class of the inspection document, and the entry of the severity table that
+# finding it stands for. Every such finding is reported as an issue with that entry's
+# severity. A class that is not listed has no severity: it is an ordinary component,
+# counted and shown by its condition only.
+# A class whose own name says it is a defect (it ends in _missing, _damaged, _broken,
+# _corroded, _fault, _loose or _detached) must be listed, or the report stops.
+classes:
+  cotter_pin_missing: "Cotter pin missing"
+
+# The name an issue is shown by, per class. Defaults to the severity-table entry.
+issue_names:
+  cotter_pin_missing: "Cotter pin missing"
+
+# Phase flags. A phase or earth peak is flagged with the symbol of its most severe issue
+# when:
+#   - it has more than flag_when_more_than issues, or
+#   - it has an issue of a class on the left of badge_cleared_by while the class on the
+#     right is not seen on it. A missing cotter pin does not flag a phase where a cotter
+#     pin is seen.
+flag_when_more_than: 2
+badge_cleared_by:
+  cotter_pin_missing: cotter_pin
+
+# The remedy action per severity. The severity table carries none, so none is assumed:
+# every issue gets the default, which the report states once, in its conclusion.
+remedy_by_severity: {}
+default_remedy: "To be decided by the line engineer"

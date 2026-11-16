@@ -1,9 +1,10 @@
 FROM python:3.12-slim
 
 # OpenCV needs these even for headless drawing; ultralytics pins opencv-python, so the
-# GUI libraries come along with it.
+# GUI libraries come along with it. Chromium prints the inspection report to PDF, and the
+# DejaVu fonts are what the report is set in.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libgl1 libglib2.0-0 \
+        libgl1 libglib2.0-0 chromium fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv

@@ -122,6 +122,26 @@ def test_every_still_goes_to_one_place_on_the_tower():
     assert "cotter_pin_missing" not in tower["summary"]["missing_components"]
 
 
+def test_a_still_whose_rangefinder_missed_is_judged_where_the_phases_hang():
+    """Looking 30 degrees down from 40 m east, with the rangefinder hitting the ground
+    behind the tower. The line of sight is at 27.9 m where the phases hang, 5 m from
+    the axis, which is phase B (30 m); at the axis it is 3 m lower, below the phases."""
+    missed = still("missed", 1, 48.1)
+    missed["telemetry"]["gimbal"]["pitch"] = -30.0
+    missed["telemetry"]["rangefinder"] |= {"distance": 90.0, "target_altitude": 3.0,
+                                           "target_longitude": east_of_tower(-38)}
+    assignment = assign_images([reference()], stills_of_the_tower() + [missed],
+                               PipelineConfig())
+
+    # The tower is located 0.3 m east of its axis, one more hit being on that side, so
+    # the hits 5 m from the axis are 4.7 m from it on the east and 5.3 m on the west.
+    assert assignment["hardware_reach_m"] == {"left": 5.3, "right": 4.7}
+    [decision] = [d for d in assignment["decisions"] if d["image_path"].endswith("missed.JPG")]
+    assert decision["evidence"]["rangefinder_hit_on_tower"] is None
+    assert decision["evidence"]["aim_altitude_m"] == pytest.approx(27.9, abs=0.05)
+    assert (decision["circuit_id"], decision["phase"]) == ("Circuit_E", "B")
+
+
 def test_without_three_phase_levels_no_still_is_given_a_phase():
     stills = [s for s in stills_of_the_tower() if not s["image_path"].split("/")[-1].startswith("R")]
     assignment = assign_images([reference()], stills, PipelineConfig())

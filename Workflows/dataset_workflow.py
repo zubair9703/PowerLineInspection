@@ -11,8 +11,10 @@ after another, as there is a single accelerator to share. One file failing does 
 the others; the inspection then ends as failed, naming the files that did.
 
 Once the models have run, the zoomed images are assigned to the tower's phases, earth
-peaks and body sides, and the inspection document is written. When every step has
-succeeded, the document is uploaded to the dataset's own folder in S3, under `output/`.
+peaks and body sides, and the inspection document is written. The last workflow,
+InspectionReportWorkflow, then makes the client's report from that document. When every
+step has succeeded, the document and the report are uploaded to the dataset's own folder
+in S3, under `output/`.
 """
 
 from datetime import timedelta
@@ -23,6 +25,7 @@ from temporalio.exceptions import ActivityError, ApplicationError, ChildWorkflow
 
 from .component_workflow import ComponentDetectionWorkflow
 from .inspection_workflow import InspectionWorkflow, failure_message
+from .report_workflow import InspectionReportWorkflow
 
 with workflow.unsafe.imports_passed_through():
     from Activities import dataset_activities as activities
@@ -79,8 +82,18 @@ class InspectionDatasetWorkflow:
         except ActivityError as exc:
             failures.append(f"image assignment: {failure_message(exc)}")
 
-        # The finished document goes back to where the dataset came from. Only a complete
-        # inspection is uploaded: with a failure, the document would be a partial one.
+        # The client's report, from the finished document. Only a complete inspection gets
+        # one: with a failure, the document would be a partial one.
+        report = {"report_path": None}
+        if assignment["result_path"] is not None and not failures:
+            try:
+                report = await workflow.execute_child_workflow(
+                    InspectionReportWorkflow.run, request.inspection_id,
+                    id=f"{info.workflow_id}-report")
+            except ChildWorkflowError as exc:
+                failures.append(f"inspection report: {failure_message(exc)}")
+
+        # The document and the report go back to where the dataset came from.
         uploaded = []
         if assignment["result_path"] is not None and not failures:
             try:
@@ -102,6 +115,7 @@ class InspectionDatasetWorkflow:
             media_total=media["media_total"],
             media_processed=len(media["pending"]),
             result_path=assignment["result_path"],
+            report_path=report["report_path"],
             uploaded=uploaded)
 
     async def finish(self, inspection_id, error):

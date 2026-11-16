@@ -161,6 +161,7 @@ def assign_images(inspection_id: str) -> dict:
         "tower_location": assignment["tower_location"],
         "phase_levels": assignment["phase_levels"],
         "levels_found": assignment["levels_found"],
+        "hardware_reach_m": assignment["hardware_reach_m"],
         "classes_without_a_component": other_classes,
         "thresholds": {key: value for key, value in asdict(config).items()
                        if key in ("max_lrf_distance_m", "tower_cluster_radius_m",

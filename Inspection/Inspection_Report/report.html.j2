@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ tower_name }} – Inspection report</title>
+<style>
+  /* One section per A4 page. Sizes are in millimetres and points, as on paper. */
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body { font-family: Verdana, "DejaVu Sans", sans-serif; font-size: 8.6pt; line-height: 1.4;
+         color: #222; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; width: 210mm; height: 297mm; padding: 12mm 13mm 17mm;
+          overflow: hidden; break-after: page; }
+  .page:last-child { break-after: auto; }
+  a { color: #2663dc; text-decoration: none; }
+  table { width: 100%; border-collapse: collapse; }
+  h2 { font-size: 11.5pt; margin: 0 0 3mm; }
+  h3 { font-size: 9.5pt; margin: 5mm 0 2mm; }
+  .muted { color: #777; }
+  .note { font-size: 7.4pt; color: #666; margin: 2mm 0 0; }
+
+  /* Header and footer of a page */
+  .head { display: flex; justify-content: space-between; align-items: flex-start;
+          border-bottom: 0.3mm solid #ddd; padding-bottom: 3mm; margin-bottom: 5mm; }
+  .head h1 { font-size: 15pt; font-weight: normal; margin: 0; }
+  .head .sub { font-size: 9pt; color: #444; margin-top: 1mm; }
+  .logos { display: flex; align-items: center; gap: 4mm; }
+  .logos img { height: 9mm; }
+  .logos.large img { height: 15mm; }
+  .foot { position: absolute; left: 13mm; right: 13mm; bottom: 7mm; display: flex;
+          justify-content: space-between; border-top: 0.3mm solid #ddd; padding-top: 2mm;
+          font-size: 7.4pt; color: #777; }
+
+  /* Severity chips, condition chips, badges and phase dots */
+  .chip { display: inline-block; min-width: 16mm; padding: 0.5mm 2mm; border-radius: 0.8mm;
+          color: #fff; font-size: 7pt; font-weight: bold; text-align: center; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; width: 4.2mm;
+           height: 4.2mm; border-radius: 50%; color: #fff; font-size: 7pt; font-weight: bold;
+           vertical-align: middle; box-shadow: 0 0 0 0.2mm #bbb; }
+  .dot { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%;
+         vertical-align: middle; margin-right: 1mm; }
+  .key { display: flex; align-items: center; gap: 1.5mm; margin-top: 2.5mm; font-size: 7.2pt; }
+  .key .chip { min-width: 0; }
+
+  /* Plain tables: label and value, or rows of text */
+  .facts td { padding: 1.3mm 0; vertical-align: top; }
+  .facts td:first-child { width: 36mm; padding-right: 3mm; color: #777; font-size: 6.8pt;
+                          letter-spacing: 0.3mm; text-transform: uppercase; white-space: nowrap; }
+  .rows td, .rows th { padding: 1.5mm 2mm; border-bottom: 0.2mm solid #eee; text-align: left;
+                       font-size: 7.8pt; }
+  .rows .number { text-align: right; }
+
+  /* Cover */
+  .cover { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+  .band { background: #d9d9d9; padding: 4mm; border-radius: 1mm; }
+  .card { background: #fff; border-radius: 2mm; padding: 9mm 8mm; }
+  .card .logos { justify-content: flex-end; margin-bottom: 6mm; }
+  .card h1 { font-size: 22pt; margin: 0 0 2mm; }
+  .card .kind { font-size: 11pt; color: #555; }
+  .card .name { font-size: 15pt; font-weight: bold; margin: 10mm 0 6mm; }
+  .card .facts td { border-bottom: 0.2mm solid #eee; }
+  .hero { height: 125mm; display: flex; justify-content: center; }
+  .hero img { height: 100%; border-radius: 2mm; }
+
+  /* Tower structure */
+  .tower { display: flex; gap: 6mm; }
+  .tower .diagram { width: 100mm; max-height: 240mm; background: #f3f3f3; border-radius: 2mm;
+                    overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .tower .diagram img { max-width: 100%; max-height: 240mm; }
+  .tower .side { flex: 1; }
+  .tower .facts td:first-child { width: 30mm; }
+  .status td { padding: 1.4mm 1mm; border-bottom: 0.2mm solid #eee; }
+  .status td:first-child { white-space: nowrap; }
+
+  /* Summary */
+  .grey { background: #d9d9d9; padding: 3.5mm; }
+  .white { background: #fff; border-radius: 1.5mm; padding: 5mm; }
+  .meta { display: flex; gap: 12mm; padding: 4mm 3mm 6mm; font-size: 9pt; }
+  .meta span { display: block; }
+  .prose p { margin: 0 0 3mm; font-size: 9pt; line-height: 1.55; }
+
+  /* Severity legend */
+  .legend { table-layout: fixed; margin: 3mm 0 4mm; }
+  .legend th { padding: 2mm; color: #fff; text-align: left; font-size: 8pt; }
+  .legend td { padding: 1.8mm 2mm; border: 0.3mm solid #ccc; vertical-align: top;
+               font-size: 7.4pt; line-height: 1.55; }
+
+  /* Issue index */
+  .index-diagram { height: 70mm; display: flex; justify-content: center; padding: 3mm;
+                   border: 0.3mm solid #ccc; border-radius: 3mm; }
+  .index-diagram img { height: 100%; }
+  .index { background: #d9d9d9; padding: 2.5mm; margin-top: 3mm; }
+  .index table { background: #fff; }
+  .index th { padding: 2.6mm 1.5mm; font-weight: normal; }
+  .index td { padding: 2.2mm 1.5mm; border-top: 0.25mm solid #e3e3e3; text-align: center;
+              font-size: 7.8pt; }
+  .index td.severity { color: #fff; font-weight: bold; }
+
+  /* Group page: a phase or an earth peak */
+  .group-top { display: flex; gap: 6mm; }
+  .conditions { flex: 1; border: 0.3mm solid #ddd; border-radius: 2mm; padding: 3mm 4mm; }
+  .conditions th { padding-bottom: 1mm; font-weight: normal; font-size: 7pt; color: #777;
+                   text-align: left; }
+  .conditions td { padding: 1.3mm 0; border-bottom: 0.2mm solid #eee; }
+  .conditions .number { width: 30mm; padding-right: 3mm; text-align: right; }
+  .conditions .condition { width: 24mm; text-align: right; }
+  .conditions .chip { min-width: 20mm; font-size: 6.6pt; }
+  .conditions .not-seen td { color: #999; }
+  .conditions .defect-note { color: #d63a2f; font-weight: bold; }
+  .conditions .explain { margin-top: 2.5mm; font-size: 7pt; color: #555; }
+  .strip { width: 46mm; height: 102mm; background: #f3f3f3; border-radius: 2mm; overflow: hidden;
+           display: flex; align-items: center; justify-content: center; }
+  .strip img { max-width: 100%; max-height: 100%; }
+
+  /* Image page */
+  .image-top { display: flex; gap: 3mm; }
+  .photo { flex: 1; }
+  .photo img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain;
+               background: #f3f3f3; border-radius: 1mm; }
+  .image-strip { width: 30mm; background: #f3f3f3; border-radius: 1mm; overflow: hidden;
+                 display: flex; flex-direction: column; align-items: center; justify-content: center;
+                 font-size: 6.8pt; color: #444; text-align: center; }
+  .image-strip img { width: 100%; }
+  .image-strip div { padding: 1mm; }
+  .caption { margin: 1.5mm 0 2.5mm; text-align: center; font-size: 7.4pt; color: #555; }
+  .finding { padding: 2mm 3mm; border-left: 1.2mm solid #2e9d57; background: #f4f8f5;
+             font-size: 8.2pt; }
+  .finding.bad { border-left-color: #d63a2f; background: #fbf1f0; }
+  .finding.nothing { border-left-color: #8a8f98; background: #f4f4f5; }
+  .close-ups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; }
+  .close-ups figure { margin: 0; }
+  .close-ups img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+                   border-radius: 1mm; }
+  .close-ups figcaption { display: flex; justify-content: space-between; margin-top: 0.8mm;
+                          font-size: 7pt; }
+
+  /* Findings of the tower */
+  .findings th, .findings td { padding: 2mm 1.5mm; border: 0.3mm solid #ccc; text-align: center;
+                               font-size: 7.6pt; }
+  .findings th { background: #f0f0f0; }
+  .findings td:first-child { width: 46mm; text-align: left; }
+  .findings .yes { background: #d63a2f; color: #fff; font-weight: bold; }
+  .findings .no { color: #2e9d57; font-weight: bold; }
+  .findings .not-seen { color: #888; }
+</style>
+</head>
+<body>
+
+{# ---------------------------------------------------------------- pieces used on many pages #}
+{% macro logo_row(size="") %}
+{% if logos %}<div class="logos {{ size }}">{% for logo in logos %}<img src="{{ logo }}" alt="logo">{% endfor %}</div>{% endif %}
+{% endmacro %}
+
+{% macro head(title, sub) %}
+<div class="head"><div><h1>{{ title }}</h1><div class="sub">{{ sub }}</div></div>{{ logo_row() }}</div>
+{% endmacro %}
+
+{% macro foot(number, section="") %}
+<div class="foot"><span>{{ tower_name }}{% if section %} · {{ section }}{% endif %}</span><span>{{ number }} / {{ total }}</span></div>
+{% endmacro %}
+
+{% macro page_link(number) %}<a href="#page-{{ number }}">{{ number }}</a>{% endmacro %}
+
+{% macro chip(severity) %}
+<span class="chip" style="background: {{ severity_colours[severity] }}">{{ symbols[severity] }}&nbsp;{{ severity }}</span>
+{% endmacro %}
+
+{% macro badge(state) %}
+<span class="badge" style="background: {{ severity_colours.get(state, '#2e9d57' if state == 'ok' else '#8a8f98') }}">{{ symbols.get(state, '✓' if state == 'ok' else '–') }}</span>
+{% endmacro %}
+
+{% macro dot(colour) %}<span class="dot" style="background: {{ colour }}"></span>{% endmacro %}
+
+{% macro severity_key() %}
+<div class="key"><b>Severity</b>{% for severity in severities %}{{ chip(severity) }}{% endfor %}<span class="muted">see the severity legend, p. {{ page_link(legend_page) }}</span></div>
+{% endmacro %}
+
+{# ------------------------------------------------------------------------------ the pages #}
+{% for page in pages %}{% set number = loop.index %}
+
+{% if page.kind == "cover" %}
+<section class="page" id="page-{{ number }}">
+  <div class="cover">
+    <div class="band"><div class="card">
+      {{ logo_row("large") }}
+      <h1>Powerline Tower Inspection Report</h1>
+      <div class="kind">Transmission Tower Visual Inspection</div>
+      <div class="name">{{ tower_name }}</div>
+      <table class="facts">
+        <tr><td>Tower ID</td><td>{{ tower_id }}</td></tr>
+        <tr><td>Location</td><td>{{ location }}</td></tr>
+        <tr><td>Inspection date</td><td>{{ inspection_date }}</td></tr>
+        <tr><td>Report date</td><td>{{ report_date }}</td></tr>
+      </table>
+    </div></div>
+    <div class="hero"><img src="assets/tower.jpg" alt="the tower"></div>
+  </div>
+  {{ foot(number) }}
+</section>
+
+{% elif page.kind == "tower" %}
+<section class="page" id="page-{{ number }}">
+  {{ head("Tower structure", tower_name ~ " · circuits and phases") }}
+  <div class="tower">
+    <div class="diagram"><img src="assets/tower.jpg" alt="the tower with its circuits and phases"></div>
+    <div class="side">
+      <table class="facts">
+        <tr><td>Tower</td><td>{{ tower_name }}</td></tr>
+        <tr><td>Location</td><td>{{ location }}</td></tr>
+        <tr><td>Altitude</td><td>{% if altitude is none %}not available{% else %}{{ "%.1f"|format(altitude) }} m{% endif %}</td></tr>
+        <tr><td>Circuits</td><td>{{ circuit_names|length }} ({{ circuit_names|join(", ") }})</td></tr>
+        <tr><td>Earth peaks</td><td>{{ earth_peak_count }}</td></tr>
+        <tr><td>Images inspected</td><td>{{ image_count }}</td></tr>
+        <tr><td>Inspection date</td><td>{{ inspection_date }}</td></tr>
+      </table>
+      <h3>Condition by phase</h3>
+      <table class="status">
+        {% for group in groups %}
+        <tr>
+          <td>{{ dot(group.colour) }}{{ group.title }}</td>
+          <td>{{ badge(group.badge) }}</td>
+          <td>{% if not group.images %}not inspected{% elif not group.issues %}no issue{% else %}{{ counted(group.issues|length, "issue") }} · {% if group.flag %}{{ chip(group.flag) }}{% else %}not flagged (p. {{ page_link(legend_page) }}){% endif %}{% endif %}</td>
+          <td class="muted" style="white-space: nowrap">p. {{ page_link(group.page) }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+      <div class="note">
+        <div><b>PHASE</b> &nbsp;{{ dot("#dc322f") }}R &nbsp;{{ dot("#ecb300") }}Y &nbsp;{{ dot("#2663dc") }}B &nbsp;{{ dot("#00aac8") }}earth peak</div>
+        <div style="margin-top: 1.5mm"><b>SEVERITY</b> {% for severity in severities %}&nbsp;{{ badge(severity) }} {{ severity }} {% endfor %}&nbsp;{{ badge("ok") }} not flagged</div>
+      </div>
+    </div>
+  </div>
+  {{ foot(number, "Tower structure") }}
+</section>
+
+{% elif page.kind == "summary" %}
+<section class="page" id="page-{{ number }}">
+  <div class="grey"><div class="white" style="display: flex; justify-content: space-between; align-items: center"><b style="font-size: 11pt">{{ tower_name }}</b>{{ logo_row() }}</div></div>
+  <div class="meta">
+    <div><span>Report date:</span><b>{{ report_date }}</b></div>
+    <div><span>Inspection date:</span><b>{{ inspection_date }}</b></div>
+    <div><span>Type:</span><b>Transmission tower</b></div>
+    <div><span>Circuits:</span><b>{{ circuit_names|length }}</b></div>
+  </div>
+  <div class="grey"><div class="white">
+    <h2>Summary</h2>
+    <div class="prose">{% for paragraph in summary %}<p>{{ paragraph }}</p>{% endfor %}</div>
+    <h3>Defects found</h3>
+    {% if defects %}
+    <table class="rows">
+      <tr><th>Defect</th><th>Severity</th><th class="number">Issues</th></tr>
+      {% for row in defects %}
+      <tr><td>{{ row.name }}</td><td>{{ chip(row.severity) }}</td><td class="number">{{ row.count }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="note">Every issue is listed with its image in the issue index, p. {{ page_link(index_page) }}.</p>
+    {% else %}
+    <p>No defect was found.</p>
+    {% endif %}
+    <h3>Components seen</h3>
+    <table class="rows">
+      <tr><th>Component</th><th class="number">Times seen in the images</th></tr>
+      {% for row in components_seen %}
+      <tr><td>{{ row.component }}</td><td class="number">{{ row.count or "—" }}</td></tr>
+      {% endfor %}
+    </table>
+    <p class="note">A component is counted once for every image it appears in, so these are not numbers of parts on the tower.</p>
+  </div></div>
+  {{ foot(number, "Summary") }}
+</section>
+
+{% elif page.kind == "legend" %}
+<section class="page" id="page-{{ number }}">
+  {{ head("Severity legend", tower_name) }}
+  <p>Every defect takes its severity from the severity table below. Severities are shown by symbol and colour throughout the report.</p>
+  <table class="legend">
+    <tr>{% for column in legend %}<th style="background: {{ severity_colours[column.severity] }}">{{ symbols[column.severity] }}&nbsp;&nbsp;{{ column.severity }}</th>{% endfor %}</tr>
+    <tr>{% for column in legend %}<td>{% for entry in column.entries %}{{ entry }}{% if not loop.last %}<br>{% endif %}{% endfor %}</td>{% endfor %}</tr>
+  </table>
+  <h3>Phase flags</h3>
+  <table class="rows" style="width: auto">
+    {% for severity in severities %}
+    <tr><td>{{ badge(severity) }}</td><td>{{ severity }}: the phase's most severe defect is {{ severity }}</td></tr>
+    {% endfor %}
+    <tr><td>{{ badge("ok") }}</td><td>Not flagged</td></tr>
+  </table>
+  <p class="muted" style="margin-top: 3mm">{{ flag_rule }}{% if can_be_unflagged %} A phase that is not flagged can still have issues: each one is listed in the issue index, p. {{ page_link(index_page) }}.{% endif %}</p>
+  {{ foot(number, "Severity legend") }}
+</section>
+
+{% elif page.kind == "index" %}
+<section class="page" id="page-{{ number }}">
+  {{ head("Issue index", tower_name) }}
+  {% if page.first %}
+  <div class="index-diagram"><img src="assets/tower.jpg" alt="the tower"></div>
+  {{ severity_key() }}
+  {% endif %}
+  <div class="index"><table>
+    <tr><th>Issue</th><th>Circuit</th><th>Phase</th><th>Defect</th><th>Severity</th><th>Image</th><th>Capture distance</th><th>Page</th></tr>
+    {% for issue in page.rows %}
+    <tr>
+      <td>{{ issue.number }}</td><td>{{ issue.group.place }}</td><td>{{ issue.group.phase or "—" }}</td>
+      <td>{{ issue.name }}</td>
+      <td class="severity" style="background: {{ severity_colours[issue.severity] }}">{{ symbols[issue.severity] }}&nbsp;{{ issue.severity }}</td>
+      <td>{{ issue.image.image_path.split("/")|last }}</td>
+      <td>{% if issue.image.distance_to_tower_m is none %}—{% else %}{{ "%.1f"|format(issue.image.distance_to_tower_m) }} m{% endif %}</td>
+      <td>{{ page_link(issue.page) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8">No issues were found.</td></tr>
+    {% endfor %}
+  </table></div>
+  {% if page.rows %}<p class="note">The issue number is the one marked on the image.</p>{% endif %}
+  {{ foot(number, "Issue index") }}
+</section>
+
+{% elif page.kind == "group" %}{% set group = page.group %}
+<section class="page" id="page-{{ number }}">
+  {{ head(group.title, "Phase inspection" if group.phase else "Earth peak inspection") }}
+  <div class="group-top">
+    <div class="conditions">
+      <b>{{ dot(group.colour) }}Component condition</b>
+      <table style="margin-top: 2mm">
+        <tr><th>Component</th><th class="number">Times seen</th><th></th></tr>
+        {% for row in page.conditions %}
+        <tr class="{{ 'not-seen' if row.condition == 'NOT SEEN' }}">
+          <td>{{ row.component }}{% for note in row.notes %} <span class="defect-note">· {{ note }}</span>{% endfor %}</td>
+          <td class="number">{{ row.seen or "—" }}</td>
+          <td class="condition"><span class="chip" style="background: {{ condition_colours[row.condition] }}">{{ row.condition }}</span></td>
+        </tr>
+        {% endfor %}
+      </table>
+      <div class="explain"><b>DEFECT</b> defect found{% if group.issues %} (see p. {% for issue_page in group.issues|map(attribute="page")|unique %}{{ page_link(issue_page) }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %} · <b>NORMAL</b> no defect found · <b>NOT SEEN</b> not in this {{ "phase's" if group.phase else "earth peak's" }} images. A component is counted once for every image it appears in.</div>
+      {{ severity_key() }}
+      <div class="explain">{{ counted(group.images|length, "image") }}{% if page.distances %}, {{ page.distances }} from the tower{% endif %} · {{ counted(group.issues|length, "issue") }}</div>
+    </div>
+    <div class="strip"><img src="{{ group.strip }}" alt="{{ group.title }}"></div>
+  </div>
+  <h3>Images</h3>
+  {% if page.rows %}
+  <table class="rows">
+    <tr><th>Image</th><th>File</th><th>Captured</th><th>Capture distance</th><th>Issues</th><th>Page</th></tr>
+    {% for row in page.rows %}
+    <tr>
+      <td>{{ row.label }}</td><td>{{ row.file }}</td><td>{{ row.captured or "—" }}</td><td>{{ row.distance }}</td>
+      <td>{% if row.issues %}{% set worst = most_severe(row.issues) %}<span class="chip" style="background: {{ severity_colours[worst] }}; min-width: 10mm">{{ symbols[worst] }}&nbsp;{{ row.issues|length }}</span>{% else %}—{% endif %}</td>
+      <td>{{ page_link(row.page) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No image of this {{ "phase" if group.phase else "earth peak" }} was taken.</p>
+  {% endif %}
+  {{ foot(number, group.title) }}
+</section>
+
+{% elif page.kind == "image" %}{% set group = page.group %}
+<section class="page" id="page-{{ number }}">
+  {{ head("Image " ~ page.label, group.title ~ " · image " ~ page.position ~ " of " ~ group.images|length) }}
+  <div class="image-top">
+    <div class="photo"><img src="{{ page.photo }}" alt="image {{ page.label }}"></div>
+    <div class="image-strip"><img src="{{ group.strip }}" alt="{{ group.title }}"><div>{{ group.title }}</div></div>
+  </div>
+  <div class="caption">{{ page.file }}{% if page.captured %} · {{ page.captured }}{% endif %}{% if page.distance != "—" %} · {{ page.distance }} from tower{% endif %}</div>
+  <div class="finding {{ 'bad' if page.issues else ('' if page.identified else 'nothing') }}">
+    <b>Findings:</b>
+    {% if page.issues %}
+      {% for name, same in page.issues|groupby("name") %}
+      {{ name }}{% if same|length > 1 %} × {{ same|length }}{% endif %} {{ chip(same[0].severity) }}
+      <span class="muted">issue{{ "s" if same|length > 1 }} {{ same|map(attribute="number")|join(", ") }} in the index, p. {{ page_link(index_page) }}</span>
+      {% if same[0].remedy and same[0].remedy != default_remedy %}<br><span class="muted">Remedy action:</span> {{ same[0].remedy }}{% endif %}
+      {% if not loop.last %}<br>{% endif %}
+      {% endfor %}
+    {% elif page.identified %}No defect found.
+    {% else %}No component could be identified in this image.
+    {% endif %}
+  </div>
+  {{ severity_key() }}
+  {% if page.close_ups %}
+  <h3>Close-ups</h3>
+  <div class="close-ups">
+    {% for close_up in page.close_ups %}
+    <figure>
+      <img src="{{ close_up.path }}" alt="{{ close_up.name }}"{% if close_up.severity %} style="outline: 0.6mm solid {{ severity_colours[close_up.severity] }}"{% endif %}>
+      <figcaption><b>{% if close_up.severity %}<span style="color: {{ severity_colours[close_up.severity] }}">{{ symbols[close_up.severity] }}</span> {% endif %}{{ close_up.name }}</b><span class="muted">{% if close_up.count > 1 %}× {{ close_up.count }}{% endif %}</span></figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {{ foot(number, group.title ~ " · Image " ~ page.label) }}
+</section>
+
+{% elif page.kind == "findings" %}
+<section class="page" id="page-{{ number }}">
+  {{ head("Findings of the tower", tower_name) }}
+  <p>Was a defect found on the component?</p>
+  <table class="findings">
+    <tr><th rowspan="2">Component</th>{% for cell in findings_header %}<th colspan="{{ cell.span }}">{{ cell.over }}</th>{% endfor %}</tr>
+    <tr>{% for group in groups %}<th>{{ group.column.name }}</th>{% endfor %}</tr>
+    {% for row in findings %}
+    <tr><td>{{ row.component }}</td>{% for cell in row.cells %}<td class="{{ cell|lower|replace(' ', '-') }}">{{ cell }}</td>{% endfor %}</tr>
+    {% endfor %}
+  </table>
+  <p class="note" style="line-height: 1.6"><b>YES</b> a defect of this component was found. <b>NO</b> the component was seen and no defect was found. <b>NOT SEEN</b> the component does not appear in the images.</p>
+  {{ foot(number, "Findings") }}
+</section>
+
+{% elif page.kind == "conclusion" %}
+<section class="page" id="page-{{ number }}">
+  {{ head("Conclusion", tower_name) }}
+  <div class="prose">{% for paragraph in conclusion %}<p>{{ paragraph }}</p>{% endfor %}</div>
+  {% if issues %}
+  <h3>Issues to act on</h3>
+  <table class="rows">
+    <tr><th>Location</th><th>Issues</th><th>Most severe</th><th>Shown on pages</th></tr>
+    {% for group in groups if group.issues %}
+    <tr><td>{{ group.title }}</td><td>{{ group.issues|length }}</td><td>{{ chip(most_severe(group.issues)) }}</td>
+      <td>{% for issue_page in group.issues|map(attribute="page")|unique|sort %}{{ page_link(issue_page) }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="note">Each issue is listed with its image in the issue index, p. {{ page_link(index_page) }}.</p>
+  {% endif %}
+  {{ foot(number, "Conclusion") }}
+</section>
+{% endif %}
+
+{% endfor %}
+</body>
+</html>

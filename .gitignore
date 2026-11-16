@@ -18,11 +18,13 @@ __pycache__/
 
 # Produced at runtime: the local copies of the inspection datasets under input/, the
 # final inspection documents under output/, and each run's artifacts under runs/ -- the
-# annotated video, the telemetry cache, and the per-model detections. The model weights
-# and the component knowledge live under input/ too, and are not ignored.
+# annotated video, the telemetry cache, and the per-model detections. The model weights,
+# the component knowledge and the inspection report's files live under input/ too, and
+# are not ignored.
 /input/*
 !/input/Models/
 !/input/knowledge/
+!/input/report/
 /output/
 /uploads/
 /runs/
@@ -38,3 +40,5 @@ __pycache__/
 .vscode/
 .DS_Store
 test_dataset
+*.pdf
+*.png
