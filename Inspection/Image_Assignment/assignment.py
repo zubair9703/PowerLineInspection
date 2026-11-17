@@ -1,13 +1,18 @@
 """Which part of the tower each inspection still shows.
 
-Every still goes to exactly one place: a phase (R, Y or B) of a circuit, an earth peak,
-a side of the tower body, or the unassigned images with the reason.
+Every still goes to exactly one place: a phase (R, Y or B) of the circuits on one side of
+the tower, an earth peak, a side of the tower body, or the unassigned images with the
+reason.
 
 The evidence is the still's telemetry, judged against one reference image of the tower:
 
 - The reference image gives the tower, its circuits and their R/Y/B keypoints. Its gimbal
   yaw says which compass direction the picture's left and right are (yaw - 90 and
   yaw + 90), so a circuit is named by the side it hangs on: Circuit_SW, Circuit_NE.
+  A tower can show more than one circuit on a side; they share the side's name and are
+  numbered apart, Circuit_NE and Circuit_NE_2. The telemetry says which side of the
+  tower a still looks at, not which of two circuits on that side, so such a still is
+  given to both of them together.
 - The tower stands where the stills' rangefinder hits gather.
 - A still looks at the side of the tower its rangefinder hit lands on, when the hit is on
   the tower and clearly to one side; otherwise at the side the drone is on.
@@ -122,13 +127,13 @@ def _earth_peak_on(earth_peaks, compass_side):
 
 
 def reference_frame(reference, config):
-    """The tower reference frame: the circuits by picture side, named by compass side.
+    """The tower reference frame: every circuit of the tower, named by its compass side.
 
     `reference` holds the tower image's detections and telemetry record, and the earth
     peaks located on it where that ran. Returns the camera yaw, the tower box, the
-    circuit on each picture side, the earth peaks and the order of the phases from the
-    top down. Raises ValueError when the image cannot serve as the
-    reference.
+    circuits from the picture's left to its right, each with its picture side, the earth
+    peaks and the order of the phases from the top down. Raises ValueError when the image
+    cannot serve as the reference.
     """
     name = reference["image_path"].rsplit("/", 1)[-1]
     telemetry = reference["telemetry"]
@@ -147,20 +152,24 @@ def reference_frame(reference, config):
     tower_box = reference["tower_boxes"][tower_index]
     tower_x = _centre(tower_box)[0]
 
-    # The most confident circuit on each side of the tower's centre: the model can return
-    # the two insulator strings of one circuit as two boxes.
-    circuits = {}
+    # Every circuit detected on the tower, from the picture's left to its right. Those on
+    # one side of the tower's centre share that side's compass name; a second and a third
+    # are numbered apart, as Circuit_NE_2.
+    circuits, named = [], {}
     confidences = reference["circuit_confidences"]
-    for index in by_confidence(len(reference["circuit_boxes"]), confidences):
-        box = reference["circuit_boxes"][index]
+    boxes = reference["circuit_boxes"]
+    for index in sorted(range(len(boxes)), key=lambda i: _centre(boxes[i])[0]):
+        box = boxes[index]
         x, y = _centre(box)
         if not (tower_box[0] <= x <= tower_box[2] and tower_box[1] <= y <= tower_box[3]):
             continue
         side = LEFT if x < tower_x else RIGHT
         bearing = (yaw - 90 if side == LEFT else yaw + 90) % 360
         keypoints = reference["phase_keypoints"][index]
-        circuits.setdefault(side, {
-            "circuit_id": f"Circuit_{compass_point(bearing)}",
+        side_name = f"Circuit_{compass_point(bearing)}"
+        named[side_name] = named.get(side_name, 0) + 1
+        circuits.append({
+            "circuit_id": side_name if named[side_name] == 1 else f"{side_name}_{named[side_name]}",
             "picture_side": side,
             "bearing_deg": round(bearing, 1),
             "box": box,
@@ -172,7 +181,7 @@ def reference_frame(reference, config):
         raise ValueError(f"no circuit was detected on the tower in the tower reference {name}")
 
     orders = {tuple(sorted(PHASES, key=lambda phase: circuit["keypoints"][phase][1]))
-              for circuit in circuits.values() if circuit["configuration"] == SAME_LINE}
+              for circuit in circuits if circuit["configuration"] == SAME_LINE}
     if len(orders) > 1:
         raise ValueError(f"the circuits of the tower reference {name} disagree on the "
                          f"order of their phases from the top down: {sorted(orders)}")
@@ -417,15 +426,18 @@ def _decide(still, frame, location, levels, levels_found, reach, config):
     if aim_distance > config.tower_radius_m:
         return unassigned("camera not aimed at this tower")
 
-    circuit = frame["circuits"].get(side)
-    if circuit is None:
+    # The circuits on the side the still looks at. With two of them there, the still
+    # belongs to both: nothing in its telemetry tells them apart.
+    circuits = [circuit for circuit in frame["circuits"] if circuit["picture_side"] == side]
+    if not circuits:
         return unassigned(f"no circuit detected on the {frame['sides'][side]} side of the "
                           "tower reference")
-    evidence["circuit_configuration"] = circuit["configuration"]
-    if circuit["configuration"] == TRIANGULAR:
+    configurations = {circuit["configuration"] for circuit in circuits}
+    evidence["circuit_configurations"] = sorted(configurations)
+    if TRIANGULAR in configurations:
         return unassigned("the circuit's phases form a triangle: telling them apart by "
                           "direction is not available")
-    if circuit["configuration"] == UNRESOLVED:
+    if UNRESOLVED in configurations:
         return unassigned("the circuit's phase configuration is unresolved")
     if levels is None:
         return unassigned(f"phase levels could not be established: {len(levels_found)} of "
@@ -457,7 +469,8 @@ def _decide(still, frame, location, levels, levels_found, reach, config):
         return TOWER_BODY, details | {"direction": direction}, evidence
 
     phase = min(levels, key=lambda name: abs(levels[name] - aim_alt))
-    return PHASE, details | {"circuit_id": circuit["circuit_id"], "phase": phase}, evidence
+    circuit_ids = [circuit["circuit_id"] for circuit in circuits]
+    return PHASE, details | {"circuit_ids": circuit_ids, "phase": phase}, evidence
 
 
 def select_reference(references, config):
@@ -484,7 +497,9 @@ def assign_images(references, stills, config):
     (its component detections, or None when none were made).
 
     Returns the reference and its frame, the tower location, the phase levels, how far
-    from the tower's axis the phases hang on each picture side, and one decision per still: its `collection` and what goes with it (`circuit_id` and `phase`,
+    from the tower's axis the phases hang on each picture side, and one decision per still:
+    its `collection` and what goes with it (`circuit_ids`, the circuits of the side it
+    looks at, and `phase`,
     the `earth_peak_id`, the tower body's `direction`, or the `reason` it stays
     unassigned), with the evidence the decision was taken on. Raises ValueError when no
     image can serve as the reference.

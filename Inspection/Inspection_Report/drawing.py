@@ -121,10 +121,10 @@ def draw_tower(frame_path, circuits, markers, window, out_path, highlight=None,
                marker_size=TOWER_MARKER):
     """The tower diagram.
 
-    `circuits` are (label, box) pairs. `markers` are dicts of `key`, `point` (x, y, or
-    None when the place was not located), `letter`, `colour` and `badge`. `window` is the
-    part of the image to show. With `highlight`, a marker's key, that marker is ringed
-    and keeps its badge, and the others are greyed.
+    `circuits` are (label, box) pairs. `markers` are dicts of `key`, `point` (x, y),
+    `letter`, `colour` and `badge`; two markers with one key are two circuits reported
+    together. `window` is the part of the image to show. With `highlight`, a key, the
+    markers of that key are ringed and keep their badge, and the others are greyed.
     """
     frame = Image.open(frame_path).convert("RGB")
     left, top, right, bottom = _inside(window, frame.width, frame.height)
@@ -146,8 +146,6 @@ def draw_tower(frame_path, circuits, markers, window, out_path, highlight=None,
         draw.text((x0 + 8, y1 + 6 + r * 0.55), label, fill="white", font=font, anchor="lm")
 
     for marker in markers:
-        if marker["point"] is None:
-            continue
         x, y = at(*marker["point"])
         shown = highlight in (None, marker["key"])
         if highlight == marker["key"]:      # a double ring, white then the marker's colour

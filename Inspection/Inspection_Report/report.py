@@ -4,6 +4,10 @@ The report covers the circuit phases and the earth peaks. Each of them is a **gr
 gets a summary page, followed by one page per image. The images of the tower body and the
 unassigned images are not part of the report.
 
+Two circuits on one side of the tower share their images, as the document says under
+`images_shared_with`. They are reported together: one group per phase, named after both
+circuits, with a marker for each of them on the tower diagram.
+
     cover, tower structure, summary, severity legend, issue index,
     then each group with its images, findings of the tower, conclusion
 
@@ -163,23 +167,38 @@ def inspection_date(tower, groups):
 
 
 def report_groups(tower):
-    """The groups of the report: every phase of every circuit, then every earth peak."""
+    """The groups of the report: every phase of every circuit, then every earth peak.
+
+    Circuits that share their images are one group per phase between them. A group has a
+    point on the tower image for each of its circuits, and the box that holds them all.
+    """
     def point(keypoint):
         return (keypoint["x"], keypoint["y"]) if keypoint else None
 
-    groups = []
+    groups, reported = [], set()
     for circuit in tower["circuits"]:
+        if circuit["circuit_id"] in reported:
+            continue                    # reported with the circuit it shares its images with
+        shared_with = circuit.get("images_shared_with", [])
+        together = [circuit] + [other for other in tower["circuits"]
+                                if other["circuit_id"] in shared_with]
+        reported.update(member["circuit_id"] for member in together)
+        names = " and ".join(label(member["circuit_id"]) for member in together)
+        boxes = [member["circuit_detection"]["bbox"] for member in together]
+        left, top = min(box[0] for box in boxes), min(box[1] for box in boxes)
+        right = max(box[0] + box[2] for box in boxes)
+        bottom = max(box[1] + box[3] for box in boxes)
         for phase in PHASES:
-            entry = circuit["phases"][phase]
+            points = [point(member["phases"][phase]["keypoint"]) for member in together]
             groups.append({
-                "key": f"{circuit['circuit_id']} {phase}",
-                "title": f"{label(circuit['circuit_id'])} - Phase {phase}",
-                "place": label(circuit["circuit_id"]), "phase": phase,
-                "column": {"over": label(circuit["circuit_id"]), "name": phase},
+                "key": f"{'+'.join(member['circuit_id'] for member in together)} {phase}",
+                "title": f"{names} - Phase {phase}",
+                "place": names, "phase": phase,
+                "column": {"over": names, "name": phase},
                 "letter": phase, "colour": drawing.PHASE_COLOURS[phase],
-                "point": point(entry["keypoint"]),
-                "circuit_box": circuit["circuit_detection"]["bbox"],
-                "images": entry["images"]})
+                "points": [found for found in points if found],
+                "circuit_box": [left, top, right - left, bottom - top],
+                "images": circuit["phases"][phase]["images"]})
     for peak in tower["earth_peaks"]:
         side = peak["side"]
         groups.append({
@@ -188,7 +207,8 @@ def report_groups(tower):
             "place": label(peak["earth_peak_id"]), "phase": None,
             "column": {"over": "Earth peaks", "name": side or "Peak"},
             "letter": "E", "colour": drawing.EARTH_PEAK_COLOUR,
-            "point": point(peak["keypoint"]), "circuit_box": None,
+            "points": [point(peak["keypoint"])] if peak["keypoint"] else [],
+            "circuit_box": None,
             "images": peak["images"]})
     return groups
 
@@ -431,15 +451,18 @@ def build_report(document, photos, report_dir, work_dir):
     frame = photos[tower["tower_detection"]["image_path"]]
     circuits = [(label(circuit["circuit_id"]), circuit["circuit_detection"]["bbox"])
                 for circuit in tower["circuits"]]
+    markers = [{"key": group["key"], "point": found, "letter": group["letter"],
+                "colour": group["colour"], "badge": group["badge"]}
+               for group in groups for found in group["points"]]
     whole = drawing.tower_window(tower["tower_detection"]["bbox"],
-                                 [group["point"] for group in groups if group["point"]])
-    drawing.draw_tower(frame, circuits, groups, whole, assets / "tower.jpg")
+                                 [marker["point"] for marker in markers])
+    drawing.draw_tower(frame, circuits, markers, whole, assets / "tower.jpg")
     for number, group in enumerate(groups, start=1):
         window = (drawing.circuit_strip(group["circuit_box"]) if group["circuit_box"]
                   else drawing.tower_top_strip(tower["tower_detection"]["bbox"],
-                                               group["point"]))
+                                               group["points"][0] if group["points"] else None))
         group["strip"] = f"assets/strip_{number}.jpg"
-        drawing.draw_tower(frame, circuits, groups, window, work_dir / group["strip"],
+        drawing.draw_tower(frame, circuits, markers, window, work_dir / group["strip"],
                            highlight=group["key"], marker_size=drawing.STRIP_MARKER)
 
     pages = [{"kind": "cover"}, {"kind": "tower"}, {"kind": "summary"}, {"kind": "legend"},

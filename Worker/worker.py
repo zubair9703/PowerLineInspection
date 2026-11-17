@@ -51,8 +51,8 @@ ACTIVITIES = [
 
 
 async def run_worker():
-    """Fetch the models, the knowledge and the report's files if they are missing, load
-    the models, then poll the task queue until cancelled."""
+    """Fetch whatever files of the models, the knowledge and the report are not on disk,
+    load the models, then poll the task queue until cancelled."""
     downloaded = ensure_input_folders(settings.INPUT_DIR, settings.S3_PATH,
                                       settings.AWS_ACCESS_KEY_ID,
                                       settings.AWS_SECRET_ACCESS_KEY,

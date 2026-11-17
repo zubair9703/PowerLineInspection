@@ -92,9 +92,10 @@ docker compose -f Deployment/docker-compose.yml up --build
 Use one or the other, not both: they share port `8000`. In Docker on macOS the models
 run on the CPU, which is slow.
 
-The backend is ready when it prints `worker polling`. On the first start it downloads the
-models, the knowledge and the report's files from `S3_PATH` into `input/` if they are
-not there yet.
+The backend is ready when it prints `worker polling`. Every time it starts it downloads
+from `S3_PATH` whatever files of the models, the knowledge and the report are not in
+`input/` yet. The pictures among them (the reference galleries and the report's logos)
+are kept in S3 only, not in the repository, so this is how they arrive.
 
 - API: http://localhost:8000
 - API pages to try the endpoints: http://localhost:8000/docs

@@ -46,8 +46,9 @@ tower
 ├── tower_detection       bbox, image_path (the frame used for the tower diagram), telemetry.captured_at
 ├── summary               not read: components are counted on the report's own images,
 │                         so that the tower body is left out
-├── circuits[]
+├── circuits[]            two, or more: a side of the tower can carry two
 │   ├── circuit_id, circuit_detection.bbox
+│   ├── images_shared_with  the other circuits on the same side, which list the same images
 │   └── phases.R / .Y / .B
 │       ├── keypoint      x, y on the tower frame
 │       └── images[]
@@ -89,7 +90,9 @@ A class whose name ends in `_missing`, `_damaged`, `_broken`, `_corroded`, `_fau
 ## Concepts
 
 - **Group** — one circuit phase (Circuit SW, Phase R) or one earth peak. Each group gets a summary page
-  followed by one page per image.
+  followed by one page per image. Two circuits on one side of the tower list the same images in the JSON
+  (`images_shared_with`); they are one group per phase between them, titled "Circuit E and Circuit E 2 -
+  Phase R", with a marker for each circuit on the tower diagram. Each image is shown once.
 - **Issue** — a detection of a mapped defect class. Issues are numbered from 1, most severe first, and the
   number is drawn on the photo next to the defect.
 - **Component condition** — `DEFECT` (a defect of that component was found) or `NORMAL` (seen, no defect

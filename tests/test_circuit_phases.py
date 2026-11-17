@@ -2,6 +2,7 @@
 the vision model that the component tests use. Nothing here calls OpenAI."""
 
 import json
+import shutil
 from pathlib import Path
 
 import cv2
@@ -137,3 +138,12 @@ def test_the_final_circuits_take_the_form_of_the_phase_models_record():
         "frame_index": 0, "circuit_boxes": [[40, 20, 140, 180]], "circuit_confidences": None,
         "phase_keypoints": [[[60, 40, 1.0], [64, 100, 1.0], [68, 160, 1.0]]],
         "circuit_ids": None}
+
+
+def test_a_knowledge_pack_without_its_gallery_is_refused_when_it_is_read(tmp_path):
+    pack = Path(__file__).parent.parent / "input/knowledge/circuit_phase"
+    for name in ("ontology.json", "context.json", "new-classes.json"):
+        shutil.copyfile(pack / name, tmp_path / name)
+
+    with pytest.raises(ValueError, match="is missing reference-gallery.png"):
+        read_knowledge(tmp_path)

@@ -3,8 +3,10 @@ inspection datasets.
 
 The model weights, the knowledge packs and the files of the inspection report (severity
 table, defect class mapping, logos) live under the input folder, as `Models/`,
-`knowledge/` and `report/`. A folder that is already on disk is used as it is. One that
-is missing is downloaded from the same place under the S3 path:
+`knowledge/` and `report/`. Whatever S3 holds for them that is not on disk is downloaded
+from the same place under the S3 path, a whole folder or a single file of one. That is
+how a picture reaches a machine: the reference galleries and the logos are kept in S3
+and not in the repository.
 
     s3://bucket/folder/Models/...       ->  input/Models/...
     s3://bucket/folder/knowledge/...    ->  input/knowledge/...
@@ -22,11 +24,12 @@ under `output/`, and the working files of its runs under `run/`:
 The `output/` and `run/` folders are the backend's own, and are not part of the dataset
 when it is downloaded again.
 
-Every download goes to a folder beside its target, which is renamed into place when the
-last file has arrived: an interrupted download never looks like a complete folder. Hidden
+Every download goes to a folder beside its target and is moved into place when the last
+file has arrived: an interrupted download never looks like a complete folder or file. Hidden
 files, such as .DS_Store, are left in the bucket.
 """
 
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -92,37 +95,52 @@ def download_files(client, bucket, prefix, names, directory):
 
 def ensure_input_folders(input_dir, s3_path, access_key_id, secret_access_key,
                          folders=FOLDERS):
-    """Make sure the model, knowledge and report folders are in `input_dir`.
+    """Make sure the model, knowledge and report folders are in `input_dir`, complete.
 
-    `folders` are their names, the same under `input_dir` and under `s3_path`. A folder
-    that exists and holds files is used. A missing one is downloaded from `s3_path`
-    (s3://bucket/folder) with the given access key ID and secret key. Returns the names
-    of the folders that were downloaded.
+    `folders` are their names, the same under `input_dir` and under `s3_path`
+    (s3://bucket/folder). With the S3 path and the keys set, every file S3 holds for a
+    folder that is not on disk is downloaded: all of a folder that is missing, and
+    equally the one file of a folder that is otherwise there, such as a picture that is
+    kept in S3 and not in the repository. A file that is on disk is used as it is.
+    Without the S3 settings, a folder that holds files is used as it is.
+
+    Returns the downloaded files, each as <folder>/<its path in the folder>.
 
     Raises ValueError when a folder is missing and the S3 path or the keys are not set,
-    FileNotFoundError when S3 holds nothing for it, and PermissionError when S3 refuses
-    to hand a file over.
+    FileNotFoundError when S3 holds nothing for a missing folder, and PermissionError
+    when S3 refuses to list a folder or to hand a file over.
     """
+    configured = bool(s3_path and access_key_id and secret_access_key)
+    client = s3_client(access_key_id, secret_access_key) if configured else None
     downloaded = []
     for name in folders:
         folder = Path(input_dir) / name
-        if folder.is_dir() and any(path.is_file() for path in folder.rglob("*")):
-            continue
-
-        if not (s3_path and access_key_id and secret_access_key):
+        on_disk = folder.is_dir() and any(path.is_file() for path in folder.rglob("*"))
+        if not configured:
+            if on_disk:
+                continue
             raise ValueError(f"{folder} is missing and cannot be downloaded: set S3_PATH, "
                              "AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY")
+
         bucket, base = split_s3_path(s3_path)
         prefix = f"{base}{name}/"
-        client = s3_client(access_key_id, secret_access_key)
         files = list_files(client, bucket, prefix)
-        if not files:
+        if not files and not on_disk:
             raise FileNotFoundError(f"nothing found at s3://{bucket}/{prefix}")
+        missing = [file for file in files if not (folder / file).is_file()]
+        if not missing:
+            continue
 
+        # Downloaded beside the folder and moved in when all have arrived, so a file
+        # that was cut off on the way never looks like a complete one.
         partial = empty_partial(folder)
-        download_files(client, bucket, prefix, files, partial)
-        partial.rename(folder)
-        downloaded.append(name)
+        download_files(client, bucket, prefix, missing, partial)
+        for file in missing:
+            target = folder / file
+            target.parent.mkdir(parents=True, exist_ok=True)
+            (partial / file).replace(target)
+        shutil.rmtree(partial)
+        downloaded += [f"{name}/{file}" for file in missing]
     return downloaded
 
 

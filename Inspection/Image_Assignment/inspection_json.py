@@ -5,14 +5,20 @@
     ├── tower_id, tower_name, s3_path, from_to, tower_location
     ├── tower_detection       the reference image: box, score and telemetry
     ├── summary               counts taken from what is actually in the document
-    ├── circuits              one per side of the tower
+    ├── circuits              every circuit of the tower, from the picture's left to right
+    │   ├── images_shared_with  the other circuits on the same side of the tower
     │   └── phases R, Y, B    keypoint and images
     ├── earth_peaks           one per side of the tower: keypoint, location, images
     ├── tower_body
     │   └── directions        N, NE, E, SE, S, SW, W, NW, each with its images
     └── unassigned_images     the stills that could not be placed, each with its reason
 
-Every still appears exactly once. An image entry carries its telemetry and its component
+Every still is placed exactly once. A still shows a side of the tower, and when two
+circuits hang on that side nothing tells which of them it shows: both circuits then list
+the same images, and name each other under `images_shared_with`. Such an image is still
+one image: it has one id and is counted once.
+
+An image entry carries its telemetry and its component
 detections under every component, empty ones included; an unassigned image carries the
 same, with the reason. Boxes are [x, y, width, height] in the image's own pixels. A
 value that was not measured is null.
@@ -21,8 +27,8 @@ value that was not measured is null.
 import json
 import statistics
 
-from .assignment import (COMPASS, COMPONENT_KEYS, EARTH_PEAK, LEFT, PHASE, PHASES, RANGEFINDER,
-                         RIGHT, TOWER_BODY, UNASSIGNED, absolute_altitude)
+from .assignment import (COMPASS, COMPONENT_KEYS, EARTH_PEAK, PHASE, PHASES, RANGEFINDER,
+                         TOWER_BODY, UNASSIGNED, absolute_altitude)
 
 COMPONENTS = sorted(COMPONENT_KEYS.values())
 ID_PREFIX = {"arcing_horn": "AH", "conductor": "COND", "corona_ring": "CR",
@@ -88,8 +94,10 @@ def _count_components(images):
 
 def _collections(tower):
     """The images of every final collection: phases, earth peaks, tower body, unassigned."""
-    phases = [image for circuit in tower["circuits"] for phase in circuit["phases"].values()
-              for image in phase["images"]]
+    # Circuits that share a side list the same images: each is taken once.
+    phases = list({image["image_id"]: image for circuit in tower["circuits"]
+                   for phase in circuit["phases"].values()
+                   for image in phase["images"]}.values())
     peaks = [image for peak in tower["earth_peaks"] for image in peak["images"]]
     body = [image for direction in tower["tower_body"]["directions"].values()
             for image in direction["images"]]
@@ -150,19 +158,26 @@ def build_inspection(inspection_id, tower_id, tower_name, stills, assignment, s3
         return [d for d in assignment["decisions"] if d["collection"] == collection
                 and all(d[key] == value for key, value in match.items())]
 
-    circuits = []
-    for number, side in enumerate((s for s in (LEFT, RIGHT) if s in frame["circuits"]), 1):
-        circuit = frame["circuits"][side]
+    circuits, side_images = [], {}
+    for number, circuit in enumerate(frame["circuits"], start=1):
+        side = circuit["picture_side"]
         phases = {}
         for phase in PHASES:
+            # The images of a side's phase are built once, with the first circuit of that
+            # side, and listed by every circuit on it.
+            if (side, phase) not in side_images:
+                decisions = [d for d in chosen(PHASE, phase=phase)
+                             if circuit["circuit_id"] in d["circuit_ids"]]
+                side_images[side, phase] = entries(decisions, f"IMG_C{number}_{phase}")
             x, y, confidence = circuit["keypoints"][phase]
             phases[phase] = {
                 "keypoint": {"x": round(x, 1), "y": round(y, 1), "confidence": confidence},
-                "images": entries(chosen(PHASE, circuit_id=circuit["circuit_id"], phase=phase),
-                                  f"IMG_C{number}_{phase}"),
+                "images": side_images[side, phase],
             }
         circuits.append({
             "circuit_id": circuit["circuit_id"],
+            "images_shared_with": [other["circuit_id"] for other in frame["circuits"]
+                                   if other["picture_side"] == side and other is not circuit],
             "circuit_detection": {"confidence": circuit["confidence"],
                                   "bbox": _xywh(circuit["box"])},
             "phases": phases,

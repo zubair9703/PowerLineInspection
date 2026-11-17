@@ -185,3 +185,29 @@ def test_a_document_without_from_to_says_so_and_guesses_nothing(tmp_path):
         html = build_report(inspection, write_photos(tmp_path, inspection), REPORT_DIR,
                             tmp_path / "work")[0].read_text()
         assert html.count("<td>From – To</td><td>not available</td>") == 2
+
+
+def test_two_circuits_that_share_their_images_are_reported_together(tmp_path):
+    """The east side carries two circuits, which list the same images in the document."""
+    inspection = document()
+    tower = inspection["tower"]
+    east = tower["circuits"][1]
+    second = {"circuit_id": "Circuit_E_2", "images_shared_with": ["Circuit_E"],
+              "circuit_detection": {"bbox": [1040, 250, 60, 500]},
+              "phases": {phase: {"keypoint": entry["keypoint"] | {"x": 1070}, "images": entry["images"]}
+                         for phase, entry in east["phases"].items()}}
+    east["images_shared_with"] = ["Circuit_E_2"]
+    tower["circuits"][0]["images_shared_with"] = []
+    tower["circuits"].append(second)
+
+    groups = report_groups(tower)
+    assert [group["title"] for group in groups][3:6] == [
+        "Circuit E and Circuit E 2 - Phase R", "Circuit E and Circuit E 2 - Phase Y",
+        "Circuit E and Circuit E 2 - Phase B"]
+    assert len(groups) == 8 and len(groups[3]["points"]) == 2       # one marker per circuit
+
+    html_path, pages, issues = build_report(inspection, write_photos(tmp_path, inspection),
+                                            REPORT_DIR, tmp_path / "work")
+    text = " ".join(re.sub(r"<[^>]+>", " ", html_path.read_text().split("</style>", 1)[1]).split())
+    assert (pages, issues) == (21, 5)               # every image once, as with two circuits
+    assert "Circuits 3 (Circuit W, Circuit E, Circuit E 2)" in text

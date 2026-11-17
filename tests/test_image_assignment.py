@@ -93,8 +93,8 @@ def test_every_still_goes_to_one_place_on_the_tower():
     assert assignment["frame"]["sides"] == {"left": "W", "right": "E"}
     assert assignment["phase_levels"] == LEVELS
     by_name = {d["image_path"].split("/")[-1][:-4]: d for d in assignment["decisions"]}
-    assert (by_name["R_E_1"]["circuit_id"], by_name["R_E_1"]["phase"]) == ("Circuit_E", "R")
-    assert (by_name["B_W_2"]["circuit_id"], by_name["B_W_2"]["phase"]) == ("Circuit_W", "B")
+    assert (by_name["R_E_1"]["circuit_ids"], by_name["R_E_1"]["phase"]) == (["Circuit_E"], "R")
+    assert (by_name["B_W_2"]["circuit_ids"], by_name["B_W_2"]["phase"]) == (["Circuit_W"], "B")
     assert (by_name["peak_with_wire"]["collection"],
             by_name["peak_with_wire"]["earth_peak_id"]) == ("earth_peak", "EarthPeak_E")
     assert by_name["peak_without_wire"]["reason"] == ABOVE_TOP_PHASE
@@ -110,6 +110,7 @@ def test_every_still_goes_to_one_place_on_the_tower():
     assert tower["s3_path"] == folder
     assert tower["from_to"] == "Substation A - Substation B"       # as it was given
     assert [c["circuit_id"] for c in tower["circuits"]] == ["Circuit_W", "Circuit_E"]
+    assert [c["images_shared_with"] for c in tower["circuits"]] == [[], []]
     assert tower["summary"]["image_counts"] == {"phase": 12, "earth_peak": 1, "tower_body": 1,
                                                 "unassigned": 2}
     assert tower["summary"]["detection_counts"]["components"]["insulator"] == 12
@@ -141,7 +142,7 @@ def test_a_still_whose_rangefinder_missed_is_judged_where_the_phases_hang():
     [decision] = [d for d in assignment["decisions"] if d["image_path"].endswith("missed.JPG")]
     assert decision["evidence"]["rangefinder_hit_on_tower"] is None
     assert decision["evidence"]["aim_altitude_m"] == pytest.approx(27.9, abs=0.05)
-    assert (decision["circuit_id"], decision["phase"]) == ("Circuit_E", "B")
+    assert (decision["circuit_ids"], decision["phase"]) == (["Circuit_E"], "B")
 
 
 def test_without_three_phase_levels_no_still_is_given_a_phase():
@@ -185,3 +186,37 @@ def test_earth_peaks_located_on_the_reference_are_the_ones_in_the_document():
     [apex] = document["tower"]["earth_peaks"]
     assert (apex["earth_peak_id"], apex["side"], len(apex["images"])) == ("EarthPeak", None, 1)
     assert apex["images"][0]["image_id"] == "IMG_EP_001"
+
+
+def test_two_circuits_on_one_side_share_the_images_of_that_side():
+    """A tower with three circuits: one on the west, two on the east. A still shows a
+    side of the tower, so the two eastern circuits are given the same images."""
+    three = reference()
+    three["circuit_boxes"].append([1040.0, 250.0, 1100.0, 750.0])       # a second one, east
+    three["circuit_confidences"].append(0.7)
+    three["phase_keypoints"].append([[1070.0, 300.0, 1.0], [1070.0, 500.0, 1.0], [1070.0, 700.0, 1.0]])
+    stills = stills_of_the_tower()
+    assignment = assign_images([three], stills, PipelineConfig())
+
+    # From the picture's left to its right; the second on a side is numbered apart.
+    assert [c["circuit_id"] for c in assignment["frame"]["circuits"]] == \
+        ["Circuit_W", "Circuit_E", "Circuit_E_2"]
+    by_name = {d["image_path"].split("/")[-1][:-4]: d for d in assignment["decisions"]}
+    assert by_name["Y_E_1"]["circuit_ids"] == ["Circuit_E", "Circuit_E_2"]
+    assert by_name["Y_W_1"]["circuit_ids"] == ["Circuit_W"]
+
+    document = build_inspection("ID", "400KV_Tower_2_Site_A", "name", stills, assignment)
+    validate_inspection(document, [s["image_path"] for s in stills])
+    west, east, east_2 = document["tower"]["circuits"]
+    assert (west["images_shared_with"], east["images_shared_with"], east_2["images_shared_with"]) == \
+        ([], ["Circuit_E_2"], ["Circuit_E"])
+    assert east["phases"]["Y"]["images"] == east_2["phases"]["Y"]["images"]     # the same images
+    assert [image["image_id"] for image in east["phases"]["Y"]["images"]] == \
+        ["IMG_C2_Y_001", "IMG_C2_Y_002"]
+    assert east["phases"]["Y"]["keypoint"]["x"] != east_2["phases"]["Y"]["keypoint"]["x"]
+    # A shared image is one image: the counts are those of the tower with two circuits.
+    summary = document["tower"]["summary"]
+    assert summary["circuit_count"] == 3
+    assert summary["image_counts"] == {"phase": 12, "earth_peak": 1, "tower_body": 1,
+                                       "unassigned": 2}
+    assert summary["detection_counts"]["components"]["insulator"] == 12

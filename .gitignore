@@ -41,4 +41,7 @@ __pycache__/
 .DS_Store
 test_dataset
 *.pdf
+# Pictures are kept in S3 only. The ones the backend reads, the reference galleries of
+# the knowledge packs and the logos of the report, are downloaded from S3_PATH when the
+# backend starts and they are not on disk.
 *.png

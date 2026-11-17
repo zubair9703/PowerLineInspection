@@ -40,8 +40,9 @@ KNOWLEDGE_FOLDER = os.getenv("KNOWLEDGE", "knowledge")
 REPORT_FOLDER = os.getenv("REPORT", "report")
 
 # S3: the bucket and folder the backend works under, as s3://bucket/folder, and the keys
-# to read it with. The model weights, the knowledge packs and the report's files are
-# downloaded from there when they are not in INPUT_DIR. Datasets are still read from a local folder.
+# to read it with. Whatever files of the model weights, the knowledge packs and the
+# report that are not in INPUT_DIR are downloaded from there when the backend starts:
+# the pictures among them are kept in S3 and not in the repository. Datasets are still read from a local folder.
 S3_PATH = os.getenv("S3_PATH", "")
 AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
 AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")

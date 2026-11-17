@@ -59,7 +59,9 @@ def fake_s3(monkeypatch):
 def test_missing_folders_are_downloaded_and_existing_ones_are_used(tmp_path, fake_s3):
     downloaded = s3.ensure_input_folders(tmp_path, "s3://powerline/backend/", "ID", "SECRET")
 
-    assert downloaded == ["Models", "knowledge", "report"]
+    assert downloaded == ["Models/Tower/tower.pt", "Models/Component/components.pt",
+                          "knowledge/components/ontology.json",
+                          "report/defect_severity.json", "report/logos/logo.png"]
     assert (tmp_path / "Models/Tower/tower.pt").read_bytes() == b"tower weights"
     assert (tmp_path / "knowledge/components/ontology.json").exists()
     assert (tmp_path / "report/logos/logo.png").read_bytes() == b"logo"
@@ -68,10 +70,31 @@ def test_missing_folders_are_downloaded_and_existing_ones_are_used(tmp_path, fak
     assert fake_s3.credentials[0] == ("s3", "ID", "SECRET")
     assert ("powerline", "backend/Models/Tower/tower.pt") in fake_s3.downloads
 
-    # The folders are on disk now, so S3 is not touched again, and no keys are needed.
+    # The folders are on disk now. Without the S3 settings they are used as they are;
+    # with them S3 is asked again, and has nothing the disk lacks.
     fake_s3.downloads.clear()
     assert s3.ensure_input_folders(tmp_path, "", "", "") == []
+    assert s3.ensure_input_folders(tmp_path, "s3://powerline/backend/", "ID", "SECRET") == []
     assert fake_s3.downloads == []
+
+
+def test_a_file_missing_from_a_folder_that_is_there_is_downloaded_by_itself(tmp_path, fake_s3):
+    """The report folder came with the code, without the logo that is kept in S3 only."""
+    for folder in ("Models/Tower", "knowledge/components", "report"):
+        (tmp_path / folder).mkdir(parents=True)
+    (tmp_path / "Models/Tower/tower.pt").write_bytes(b"the weights already here")
+    (tmp_path / "Models/Component").mkdir()
+    (tmp_path / "Models/Component/components.pt").write_bytes(b"weights")
+    (tmp_path / "knowledge/components/ontology.json").write_text("{}")
+    (tmp_path / "report/defect_severity.json").write_text("[]")
+
+    downloaded = s3.ensure_input_folders(tmp_path, "s3://powerline/backend", "ID", "SECRET")
+
+    assert downloaded == ["report/logos/logo.png"]
+    assert fake_s3.downloads == [("powerline", "backend/report/logos/logo.png")]
+    assert (tmp_path / "report/logos/logo.png").read_bytes() == b"logo"
+    assert (tmp_path / "Models/Tower/tower.pt").read_bytes() == b"the weights already here"
+    assert not (tmp_path / "report.partial").exists()
 
 
 def test_a_missing_folder_without_s3_settings_or_s3_contents_is_an_error(tmp_path, fake_s3):

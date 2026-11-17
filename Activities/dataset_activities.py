@@ -160,7 +160,7 @@ def assign_images(inspection_id: str) -> dict:
         "picture_sides": frame["sides"],
         "circuits": [{key: circuit[key] for key in ("circuit_id", "picture_side",
                                                     "bearing_deg", "configuration")}
-                     for circuit in frame["circuits"].values()],
+                     for circuit in frame["circuits"]],
         "phase_order_top_down": frame["phase_order"],
         "earth_peaks": frame["earth_peaks"],
         "tower_location": assignment["tower_location"],
