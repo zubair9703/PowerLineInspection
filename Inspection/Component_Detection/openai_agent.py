@@ -66,10 +66,13 @@ class SubmitAnnotations(BaseModel):
 
 
 TOOL_ARGUMENTS = {"get_view": GetView, "submit_annotations": SubmitAnnotations}
-TOOL_DEFINITIONS = [
-    {"type": "function",
-     **pydantic_function_tool(model, name=name, description=model.__doc__)["function"]}
-    for name, model in TOOL_ARGUMENTS.items()]
+
+
+def tool_definitions(tools):
+    """The tools as the Responses API takes them, from {tool name: its arguments}."""
+    return [{"type": "function",
+             **pydantic_function_tool(model, name=name, description=model.__doc__)["function"]}
+            for name, model in tools.items()]
 
 
 def api_input(message, image_detail):
@@ -146,7 +149,14 @@ class OpenAIAgent:
     Each later call continues the stored conversation, so OpenAI reads the earlier
     messages again. They count as input tokens again but are billed at the cached rate;
     `cached_tokens` in each entry of `calls` is that part of the call's `input_tokens`.
+
+    This class asks for components. An agent that asks for something else on an image
+    keeps the conversation and replaces what is particular to it: `tools` and
+    `submit_tool`, `_first_messages` and `_submit`.
     """
+
+    tools = TOOL_ARGUMENTS                  # tool name -> its arguments
+    submit_tool = "submit_annotations"      # the tool that ends the conversation
 
     def __init__(self, image, image_id, detector, knowledge, config, client, on_progress=None):
         self.image = image                  # the original image, as OpenCV reads it
@@ -172,7 +182,9 @@ class OpenAIAgent:
         Returns {"message", "detections"}: the model's findings and its complete final
         list of detections, in original-image pixels.
         """
-        self._start()
+        # Every submitted box is measured against this whole-image view.
+        self.views["overview"] = make_view(self.image, "overview", self.config.openai_longest_edge)
+        self.unsent_messages = self._first_messages()
         while self.turns_used < self.config.openai_max_turns:
             call = self._ask()
             openai_output = self._run_tool(call)
@@ -187,18 +199,15 @@ class OpenAIAgent:
         return {"planner_turns": self.config.openai_max_turns - self.turns_used,
                 "view_requests": self.config.openai_max_view_requests - self.views_used}
 
-    def _start(self):
-        """Queue the instructions and the first message, with the overview picture."""
-        # Every submitted box is measured against this whole-image view.
-        self.views["overview"] = make_view(self.image, "overview", self.config.openai_longest_edge)
-
+    def _first_messages(self):
+        """The instructions and the first message, with the overview picture."""
         # The extra instructions are added only when their inputs are present.
         policy = PLANNER_POLICY
         if self.detector is not None:
             policy += DETECTOR_POLICY
         if self.knowledge["new_classes"]:
             policy += NEW_CLASS_POLICY
-        self.unsent_messages = [
+        return [
             {"role": "system", "text": policy},
             annotate_message(self.image_id, self.views["overview"], self.knowledge,
                              self._budget(), self.detector)]
@@ -211,13 +220,13 @@ class OpenAIAgent:
         still holds no tool call, such as a refusal or one cut short, raises
         ComponentError saying what it held.
         """
-        options = {"tools": TOOL_DEFINITIONS, "parallel_tool_calls": False, "store": True,
-                   "tool_choice": "required"}
+        options = {"tools": tool_definitions(self.tools), "parallel_tool_calls": False,
+                   "store": True, "tool_choice": "required"}
         if self.previous_response_id is not None:
             options["previous_response_id"] = self.previous_response_id
         # On the last turn the model must submit, so the paid work ends with annotations.
         if self.turns_used == self.config.openai_max_turns - 1:
-            options["tool_choice"] = {"type": "function", "name": "submit_annotations"}
+            options["tool_choice"] = {"type": "function", "name": self.submit_tool}
 
         response = call_model(
             self.client, self.config,
@@ -245,18 +254,18 @@ class OpenAIAgent:
         the model got wrong is answered with an error result, so it can try again.
         """
         openai_output = None
-        if call.name not in TOOL_ARGUMENTS:
+        if call.name not in self.tools:
             output = {"status": "error", "code": "unknown_tool"}
         else:
             try:
-                arguments = TOOL_ARGUMENTS[call.name].model_validate_json(call.arguments)
+                arguments = self.tools[call.name].model_validate_json(call.arguments)
             except ValidationError:
                 output = {"status": "error", "code": "invalid_arguments"}
             else:
                 if call.name == "get_view":
                     output = self._get_view(arguments)
                 else:
-                    output, openai_output = self._submit_annotations(arguments)
+                    output, openai_output = self._submit(arguments)
 
         self.unsent_messages.append({"role": "tool", "call_id": call.call_id, "output": output})
         if call.name == "get_view" and output["status"] == "ok":
@@ -300,7 +309,7 @@ class OpenAIAgent:
                 "transform": transform,
                 "image_attached_in_next_message": True}
 
-    def _submit_annotations(self, arguments):
+    def _submit(self, arguments):
         """(tool result, final output or None) for the boxes the model submitted.
 
         The boxes arrive in overview pixels and are converted to original-image pixels.

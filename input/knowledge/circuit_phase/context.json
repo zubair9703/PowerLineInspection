@@ -1,0 +1,1395 @@
+{
+  "format": "circuit-phase-knowledge-v1",
+  "gallery_path": "reference-gallery.png",
+  "counts": {
+    "images": 15,
+    "circuits": 29,
+    "phase_points": 87
+  },
+  "annotation_contract": {
+    "coordinate_system": "reference-gallery.png pixels; origin at upper left",
+    "circuit_geometry": "bounding box in x_min, y_min, x_max, y_max order",
+    "phase_geometry": "three keypoints belonging to each circuit; ordered R, Y, B",
+    "display": "full drone frames; no additional crops or zooms",
+    "markers": "cyan circuit outlines and plain red, yellow, blue phase dots; no text on the images",
+    "captions": "scenario descriptions only; no tower names or compass directions",
+    "interpretation": "visible annotated group count does not establish total circuit count on a tower",
+    "export_note": "reference knowledge only; not a training export"
+  },
+  "examples": [
+    {
+      "reference_id": "C1",
+      "slot": "R1",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        376.47333333333336,
+        61.17,
+        459.7633333333333,
+        133.99
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            388.93066666666664,
+            63.177
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            445.762,
+            85.71366666666665
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            445.5246666666667,
+            120.58633333333333
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C2",
+      "slot": "R2",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        898.0433333333333,
+        98.35333333333332,
+        956.0366666666666,
+        147.31666666666666
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            944.563,
+            133.37633333333332
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            940.4913333333334,
+            99.08266666666665
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            914.4553333333333,
+            137.94066666666666
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C3",
+      "slot": "R3",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1654.6533333333332,
+        98.43333333333334,
+        1662.24,
+        215.38333333333335
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1656.537,
+            100.41733333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1658.02,
+            151.05666666666667
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1657.2216666666666,
+            194.16866666666664
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C4",
+      "slot": "R3",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1746.55,
+        78.06666666666666,
+        1752.8233333333333,
+        190.85999999999996
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1750.4273333333333,
+            79.20366666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1749.357,
+            130.69366666666667
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1750.4273333333333,
+            172.15633333333332
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C5",
+      "slot": "R4",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        302.32,
+        613.925,
+        357.0833333333333,
+        703.5483333333333
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            328.78933333333333,
+            624.9388333333334
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            329.9465,
+            653.5706666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            333.5625,
+            684.8054999999999
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C6",
+      "slot": "R4",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        251.14,
+        550.3266666666666,
+        299.22999999999996,
+        624.7566666666667
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            276.8811666666667,
+            558.0026666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            276.6431666666666,
+            584.492
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            275.3075,
+            606.5506666666666
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C7",
+      "slot": "R5",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        924.0216666666666,
+        568.34,
+        957.3333333333333,
+        660.9533333333333
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            943.3153333333333,
+            585.0503333333334
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            941.9271666666666,
+            612.2476666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            938.1796666666667,
+            635.976
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C8",
+      "slot": "R5",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1017.5033333333333,
+        601.86,
+        1050.6066666666666,
+        702.0283333333333
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1031.7305000000001,
+            620.9896666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1034.9228333333333,
+            649.2971666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1040.1971666666666,
+            676.3558333333333
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C9",
+      "slot": "R6",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1652.4433333333334,
+        591.1483333333333,
+        1659.57,
+        695.3316666666667
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1654.3178333333333,
+            592.4014999999999
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1655.8181666666667,
+            633.9295
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1655.6306666666667,
+            674.3326666666667
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C10",
+      "slot": "R6",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1677.25,
+        554.7883333333333,
+        1685.815,
+        652.13
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1681.0718333333334,
+            555.643
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1681.2036666666668,
+            595.6215
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1682.1918333333333,
+            632.0435
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C11",
+      "slot": "R7",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        307.77666666666664,
+        1052.3733333333334,
+        316.96833333333336,
+        1156.7066666666667
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            311.4278333333333,
+            1052.8023333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            311.897,
+            1094.2646666666667
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            312.19033333333334,
+            1135.6776666666667
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C12",
+      "slot": "R8",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        996.9549999999999,
+        982.575,
+        1003.5983333333334,
+        1044.0083333333332
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1000.759,
+            984.391
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            999.8461666666667,
+            1007.914
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            998.9335,
+            1030.3218333333334
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C13",
+      "slot": "R8",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1053.5483333333332,
+        982.88,
+        1058.365,
+        1041.7783333333334
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1055.9311666666667,
+            983.58
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1056.0325,
+            1007.0015
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1056.8438333333334,
+            1029.0036666666667
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C14",
+      "slot": "R9",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1645.2733333333333,
+        1004.2566666666667,
+        1657.49,
+        1121.9533333333334
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1645.8899999999999,
+            1005.2793333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1650.4513333333334,
+            1056.3876666666667
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1653.4153333333334,
+            1101.2096666666666
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C15",
+      "slot": "R9",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1685.4633333333334,
+        960.5633333333333,
+        1695.1766666666667,
+        1064.3133333333333
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1687.0563333333334,
+            961.1316666666667
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1690.3086666666668,
+            1008.3643333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1693.3166666666666,
+            1045.6696666666667
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C16",
+      "slot": "R10",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        301.33,
+        1421.0466666666666,
+        312.2833333333333,
+        1532.6466666666665
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            303.2843333333333,
+            1421.8146666666667
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            306.13466666666665,
+            1470.4516666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            306.45166666666665,
+            1510.04
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C17",
+      "slot": "R10",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        372.62666666666667,
+        1451.8166666666666,
+        380.23333333333335,
+        1570.59
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            374.86266666666666,
+            1452.783
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            374.6386666666666,
+            1505.275
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            378.06966666666665,
+            1550.9816666666666
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C18",
+      "slot": "R11",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        995.74,
+        1460.7366666666667,
+        1003.5966666666667,
+        1576.57
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1000.0916666666667,
+            1462.2386666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1000.3083333333333,
+            1511.2073333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            997.274,
+            1554.9756666666667
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C19",
+      "slot": "R11",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1086.5433333333333,
+        1454.7566666666667,
+        1094.1533333333332,
+        1570.7933333333333
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1091.8903333333333,
+            1455.9223333333334
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1089.987,
+            1505.8896666666667
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1091.3756666666666,
+            1549.054
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C20",
+      "slot": "R12",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1707.23,
+        1468.0233333333333,
+        1714.8366666666666,
+        1576.2433333333333
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1709.4606666666666,
+            1469.7813333333334
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1710.6776666666667,
+            1514.901
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1713.7203333333332,
+            1559.615
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C21",
+      "slot": "R13",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        337.12,
+        1885.07,
+        384.44999999999993,
+        2021.2766666666666
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            352.163,
+            1905.4263333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            356.558,
+            1946.9613333333334
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            364.32399999999996,
+            1986.6943333333334
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C22",
+      "slot": "R13",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        232.65666666666667,
+        1881.7933333333333,
+        261.44666666666666,
+        1997.0
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            257.8736666666666,
+            1883.9376666666667
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            254.94133333333332,
+            1926.8476666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            247.09199999999998,
+            1963.475
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C23",
+      "slot": "R13",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        264.3933333333333,
+        1856.4066666666668,
+        291.4933333333333,
+        1953.7933333333333
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            268.1103333333333,
+            1869.7823333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            270.2103333333333,
+            1904.8813333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            266.93499999999995,
+            1934.9306666666666
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C24",
+      "slot": "R14",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1065.6266666666666,
+        1861.3966666666668,
+        1101.0566666666666,
+        1991.62
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1073.8756666666666,
+            1882.4973333333332
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1077.2289999999998,
+            1921.63
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1085.5,
+            1957.9966666666667
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C25",
+      "slot": "R14",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        971.8633333333333,
+        1903.61,
+        997.65,
+        2027.8633333333332
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            980.8726666666666,
+            1906.0596666666665
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            980.255,
+            1951.0966666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            972.683,
+            1993.2113333333334
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C26",
+      "slot": "R14",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        961.4666666666667,
+        1873.2366666666667,
+        981.5799999999999,
+        1979.4233333333334
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            977.4276666666667,
+            1889.2046666666668
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            974.7206666666666,
+            1926.1906666666666
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            965.923,
+            1959.3426666666667
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C27",
+      "slot": "R15",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1669.4299999999998,
+        1865.8233333333333,
+        1721.2766666666666,
+        1960.6399999999999
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1705.471,
+            1876.9063333333334
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1702.941,
+            1913.233
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1699.1513333333332,
+            1946.1896666666667
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C28",
+      "slot": "R15",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1730.1966666666667,
+        1908.5066666666667,
+        1761.44,
+        2011.7033333333334
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1758.2393333333334,
+            1909.0633333333333
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1757.2116666666666,
+            1952.9013333333332
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1759.4383333333333,
+            1996.068
+          ],
+          "visibility": 2
+        }
+      ]
+    },
+    {
+      "reference_id": "C29",
+      "slot": "R15",
+      "class_id": 0,
+      "class_name": "Circuit",
+      "gallery_bbox_xyxy": [
+        1769.6966666666667,
+        1892.06,
+        1796.8666666666666,
+        1993.9366666666667
+      ],
+      "phase_keypoints": [
+        {
+          "key": "R",
+          "gallery_keypoint_xy": [
+            1770.6566666666668,
+            1901.165
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "Y",
+          "gallery_keypoint_xy": [
+            1775.091,
+            1939.479
+          ],
+          "visibility": 2
+        },
+        {
+          "key": "B",
+          "gallery_keypoint_xy": [
+            1784.0086666666666,
+            1977.7806666666665
+          ],
+          "visibility": 2
+        }
+      ]
+    }
+  ],
+  "panels": [
+    {
+      "slot": "R1",
+      "gallery_image_xyxy": [
+        20,
+        20,
+        660,
+        380
+      ],
+      "scenario": {
+        "title": "Triangular phase arrangement",
+        "description": "One circuit spans both sides of the narrow mast."
+      },
+      "visible_circuit_count": 1,
+      "circuit_references": [
+        "C1"
+      ]
+    },
+    {
+      "slot": "R2",
+      "gallery_image_xyxy": [
+        700,
+        20,
+        1340,
+        380
+      ],
+      "scenario": {
+        "title": "Triangular group from another angle",
+        "description": "Perspective changes the apparent spacing of the phases."
+      },
+      "visible_circuit_count": 1,
+      "circuit_references": [
+        "C2"
+      ]
+    },
+    {
+      "slot": "R3",
+      "gallery_image_xyxy": [
+        1380,
+        20,
+        2020,
+        380
+      ],
+      "scenario": {
+        "title": "Two separated circuit groups",
+        "description": "Each group contains three vertically spaced phase points."
+      },
+      "visible_circuit_count": 2,
+      "circuit_references": [
+        "C3",
+        "C4"
+      ]
+    },
+    {
+      "slot": "R4",
+      "gallery_image_xyxy": [
+        20,
+        470,
+        660,
+        830
+      ],
+      "scenario": {
+        "title": "Oblique view with staggered groups",
+        "description": "Perspective places the two circuits at different image heights."
+      },
+      "visible_circuit_count": 2,
+      "circuit_references": [
+        "C5",
+        "C6"
+      ]
+    },
+    {
+      "slot": "R5",
+      "gallery_image_xyxy": [
+        700,
+        470,
+        1340,
+        830
+      ],
+      "scenario": {
+        "title": "Circuits against textured ground",
+        "description": "Thin assemblies blend with the field behind the tower."
+      },
+      "visible_circuit_count": 2,
+      "circuit_references": [
+        "C7",
+        "C8"
+      ]
+    },
+    {
+      "slot": "R6",
+      "gallery_image_xyxy": [
+        1380,
+        470,
+        2020,
+        830
+      ],
+      "scenario": {
+        "title": "Narrow circuits beside bright water",
+        "description": "Parallel phase stacks remain distinct in an angled view."
+      },
+      "visible_circuit_count": 2,
+      "circuit_references": [
+        "C9",
+        "C10"
+      ]
+    },
+    {
+      "slot": "R7",
+      "gallery_image_xyxy": [
+        20,
+        920,
+        660,
+        1280
+      ],
+      "scenario": {
+        "title": "Aligned view with overlapping structure",
+        "description": "One visible circuit region forms a narrow vertical strip."
+      },
+      "visible_circuit_count": 1,
+      "circuit_references": [
+        "C11"
+      ]
+    },
+    {
+      "slot": "R8",
+      "gallery_image_xyxy": [
+        700,
+        920,
+        1340,
+        1280
+      ],
+      "scenario": {
+        "title": "Distant tower in a wide view",
+        "description": "Two small phase groups remain separated across the mast."
+      },
+      "visible_circuit_count": 2,
+      "circuit_references": [
+        "C12",
+        "C13"
+      ]
+    },
+    {
+      "slot": "R9",
+      "gallery_image_xyxy": [
+        1380,
+        920,
+        2020,
+        1280
+      ],
+      "scenario": {
+        "title": "Offset groups against greenery",
+        "description": "Each three-point group follows its own circuit outline."
+      },
+      "visible_circuit_count": 2,
+      "circuit_references": [
+        "C14",
+        "C15"
+      ]
+    },
+    {
+      "slot": "R10",
+      "gallery_image_xyxy": [
+        20,
+        1370,
+        660,
+        1730
+      ],
+      "scenario": {
+        "title": "Crossarms viewed diagonally",
+        "description": "The phase stacks appear offset around the central lattice."
+      },
+      "visible_circuit_count": 2,
+      "circuit_references": [
+        "C16",
+        "C17"
+      ]
+    },
+    {
+      "slot": "R11",
+      "gallery_image_xyxy": [
+        700,
+        1370,
+        1340,
+        1730
+      ],
+      "scenario": {
+        "title": "Paired circuits over a rocky background",
+        "description": "Three phase locations remain grouped on each side."
+      },
+      "visible_circuit_count": 2,
+      "circuit_references": [
+        "C18",
+        "C19"
+      ]
+    },
+    {
+      "slot": "R12",
+      "gallery_image_xyxy": [
+        1380,
+        1370,
+        2020,
+        1730
+      ],
+      "scenario": {
+        "title": "One visible group beside the mast",
+        "description": "Overlap compresses the phase assemblies into a thin strip."
+      },
+      "visible_circuit_count": 1,
+      "circuit_references": [
+        "C20"
+      ]
+    },
+    {
+      "slot": "R13",
+      "gallery_image_xyxy": [
+        20,
+        1820,
+        660,
+        2180
+      ],
+      "scenario": {
+        "title": "Three circuits in an oblique view",
+        "description": "Nine phase points stay linked to three circuit outlines."
+      },
+      "visible_circuit_count": 3,
+      "circuit_references": [
+        "C21",
+        "C22",
+        "C23"
+      ]
+    },
+    {
+      "slot": "R14",
+      "gallery_image_xyxy": [
+        700,
+        1820,
+        1340,
+        2180
+      ],
+      "scenario": {
+        "title": "Three groups with partial overlap",
+        "description": "Keep each three-phase set together where the outlines overlap."
+      },
+      "visible_circuit_count": 3,
+      "circuit_references": [
+        "C24",
+        "C25",
+        "C26"
+      ]
+    },
+    {
+      "slot": "R15",
+      "gallery_image_xyxy": [
+        1380,
+        1820,
+        2020,
+        2180
+      ],
+      "scenario": {
+        "title": "Three groups at different apparent heights",
+        "description": "Perspective changes spacing without merging the groups."
+      },
+      "visible_circuit_count": 3,
+      "circuit_references": [
+        "C27",
+        "C28",
+        "C29"
+      ]
+    }
+  ],
+  "focus": null
+}

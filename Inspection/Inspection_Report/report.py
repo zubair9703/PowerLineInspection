@@ -45,9 +45,11 @@ SEVERITY_SYMBOLS = {"Critical": "✕", "Major": "!!", "Minor": "!"}
 DEFECT_SUFFIXES = ("_missing", "_damaged", "_broken", "_corroded", "_fault", "_loose",
                    "_detached")
 PHASES = ("R", "Y", "B")
-DEFECT, NORMAL, NOT_SEEN = "DEFECT", "NORMAL", "NOT SEEN"
-CONDITION_COLOURS = {DEFECT: "#d63a2f", NORMAL: "#2e9d57", NOT_SEEN: "#8a8f98"}
-FOUND_A_DEFECT = {DEFECT: "YES", NORMAL: "NO", NOT_SEEN: NOT_SEEN}
+# A component's condition on a group. One that is not on the group's images has none:
+# it is left out of the group's page, and its cell of the findings table stays empty.
+DEFECT, NORMAL = "DEFECT", "NORMAL"
+CONDITION_COLOURS = {DEFECT: "#d63a2f", NORMAL: "#2e9d57"}
+FOUND_A_DEFECT = {DEFECT: "YES", NORMAL: "NO", None: ""}
 
 DISPLAY_NAMES = {"pg_clamp": "PG clamp"}
 DATE_FORMAT = "%d %b %Y"
@@ -281,7 +283,8 @@ def component_conditions(group, components, alone, severity):
     """One row per component for a group: how often it is seen, and its condition.
 
     A component is counted once for every image it appears in. A defect class is shown
-    on the row of its component, as "5 missing".
+    on the row of its component, as "5 missing". A component that is not on the group's
+    images has no condition (None).
     """
     seen = dict.fromkeys(components, 0)
     for image in group["images"]:
@@ -297,14 +300,14 @@ def component_conditions(group, components, alone, severity):
         notes = [f"{count} {defect.removeprefix(component + '_').replace('_', ' ')}"
                  for defect, count in defects.items()
                  if defect.rsplit("_", 1)[0] == component]
-        condition = DEFECT if notes else NORMAL if seen[component] else NOT_SEEN
+        condition = DEFECT if notes else NORMAL if seen[component] else None
         rows.append({"component": display_name(component), "seen": seen[component],
                      "condition": condition, "notes": notes})
     for defect in alone:
         name = severity["issue_names"].get(defect, severity["classes"][defect])
         count = defects.get(defect, 0)
         rows.append({"component": name, "seen": 0,
-                     "condition": DEFECT if count else NOT_SEEN,
+                     "condition": DEFECT if count else None,
                      "notes": [str(count)] if count else []})
     return rows
 
@@ -312,7 +315,7 @@ def component_conditions(group, components, alone, severity):
 # -------------------------------------------------------------------------------- wording
 
 
-def summary_paragraphs(tower_name, groups, issues, not_seen):
+def summary_paragraphs(tower_name, groups, issues):
     images = sum(len(group["images"]) for group in groups)
     of_phases = sum(len(group["images"]) for group in groups if group["phase"])
     paragraphs = [f"{images} images of {tower_name} were inspected: {of_phases} of the "
@@ -330,8 +333,6 @@ def summary_paragraphs(tower_name, groups, issues, not_seen):
                           + f". They are on {where}.")
     else:
         paragraphs.append("No issues were found.")
-    if not_seen:
-        paragraphs.append("Not seen in any image: " + ", ".join(not_seen) + ".")
     return paragraphs
 
 
@@ -447,6 +448,8 @@ def build_report(document, photos, report_dir, work_dir):
         pages.append({"kind": "index", "first": False,
                       "rows": issues[start:start + INDEX_ROWS_PER_PAGE]})
 
+    conditions = {group["key"]: component_conditions(group, components, alone, severity)
+                  for group in groups}
     for number, group in enumerate(groups, start=1):
         distances = [image["distance_to_tower_m"] for image in group["images"]
                      if image["distance_to_tower_m"] is not None]
@@ -454,7 +457,7 @@ def build_report(document, photos, report_dir, work_dir):
             else ("", "")
         group_page = {
             "kind": "group", "group": group, "rows": [],
-            "conditions": component_conditions(group, components, alone, severity),
+            "conditions": [row for row in conditions[group["key"]] if row["condition"]],
             "distances": (f"{nearest} m" if nearest == farthest
                           else f"{nearest}–{farthest} m") if distances else ""}
         pages.append(group_page)
@@ -475,15 +478,17 @@ def build_report(document, photos, report_dir, work_dir):
             group_page["rows"].append(pages[-1] | {"page": len(pages)})
     pages += [{"kind": "findings"}, {"kind": "conclusion"}]
 
-    conditions = {page["group"]["key"]: page["conditions"]
-                  for page in pages if page["kind"] == "group"}
-    seen = [{"component": row["component"],
-             "count": sum(conditions[group["key"]][index]["seen"] for group in groups)}
-            for index, row in enumerate(conditions[groups[0]["key"]][:len(components)])]
-    findings = [{"component": row["component"],
-                 "cells": [FOUND_A_DEFECT[conditions[group["key"]][index]["condition"]]
-                           for group in groups]}
-                for index, row in enumerate(conditions[groups[0]["key"]])]
+    # The whole tower, component by component. One that is on none of the report's images
+    # is left out of both tables.
+    seen, findings = [], []
+    for index, row in enumerate(conditions[groups[0]["key"]]):
+        rows = [conditions[group["key"]][index] for group in groups]
+        count = sum(row["seen"] for row in rows)
+        if count:
+            seen.append({"component": row["component"], "count": count})
+        if any(row["condition"] for row in rows):
+            findings.append({"component": row["component"],
+                             "cells": [FOUND_A_DEFECT[row["condition"]] for row in rows]})
     findings_header = []
     for group in groups:
         over = group["column"]["over"]
@@ -504,6 +509,7 @@ def build_report(document, photos, report_dir, work_dir):
         pages=pages, total=len(pages), logos=logos, groups=groups, issues=issues,
         legend_page=page_number["legend"], index_page=page_number["index"],
         tower_name=tower_name, tower_id=tower["tower_id"],
+        from_to=tower.get("from_to") or NOT_AVAILABLE,
         location=location_text(tower["tower_location"]),
         altitude=tower["tower_location"].get("altitude_m"),
         circuit_names=[name for name, _ in circuits],
@@ -511,9 +517,7 @@ def build_report(document, photos, report_dir, work_dir):
         image_count=sum(len(group["images"]) for group in groups),
         inspection_date=inspection_date(tower, groups),
         report_date=dt.date.today().strftime(DATE_FORMAT),
-        summary=summary_paragraphs(
-            tower_name, groups, issues,
-            [row["component"].lower() for row in seen if not row["count"]]),
+        summary=summary_paragraphs(tower_name, groups, issues),
         defects=[{"name": name, "severity": level, "count": count}
                  for (name, level), count in defects.items()],
         components_seen=seen, findings=findings, findings_header=findings_header,

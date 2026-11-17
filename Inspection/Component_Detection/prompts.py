@@ -70,7 +70,7 @@ INSPECT_INSTRUCTION = """This is the view requested through get_view. Use it as 
 evidence and decide the next action."""
 
 
-def _payload(task, instruction, image_id, view, budget):
+def view_payload(task, instruction, image_id, view, budget):
     """The fields every request shares. The target picture always comes first."""
     transform = view["transform"]
     return {
@@ -95,7 +95,7 @@ def annotate_message(image_id, overview, knowledge, budget, detector):
     given as numbers in the text, in overview pixels, because that is the frame the model
     answers in.
     """
-    payload = _payload("annotate", ANNOTATE_INSTRUCTION, image_id, overview, budget)
+    payload = view_payload("annotate", ANNOTATE_INSTRUCTION, image_id, overview, budget)
     payload["ontology"] = knowledge["ontology"]
     images = [overview["png"]]
 
@@ -145,6 +145,6 @@ def annotate_message(image_id, overview, knowledge, budget, detector):
 
 def inspect_view_message(image_id, view, budget):
     """The picture the model asked for with get_view."""
-    payload = _payload("inspect_view", INSPECT_INSTRUCTION, image_id, view, budget)
+    payload = view_payload("inspect_view", INSPECT_INSTRUCTION, image_id, view, budget)
     return {"role": "user", "text": json.dumps(payload, allow_nan=False),
             "images": [view["png"]]}

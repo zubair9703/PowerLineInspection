@@ -14,7 +14,7 @@ Once the models have run, the zoomed images are assigned to the tower's phases, 
 peaks and body sides, and the inspection document is written. The last workflow,
 InspectionReportWorkflow, then makes the client's report from that document. When every
 step has succeeded, the document and the report are uploaded to the dataset's own folder
-in S3, under `output/`.
+in S3, under `output/`, and the working files of every run under `run/`.
 """
 
 from datetime import timedelta
@@ -62,7 +62,8 @@ class InspectionDatasetWorkflow:
                         InspectionWorkflow.run,
                         MediaRequest(item["media_id"], item["media_path"],
                                      item["media_type"], request.max_frames,
-                                     item["telemetry_path"], item["detect_earth_peaks"]),
+                                     item["telemetry_path"], item["detect_earth_peaks"],
+                                     item["circuit_phase_agent"]),
                         id=child_id)
                 else:
                     await workflow.execute_child_workflow(
@@ -104,6 +105,18 @@ class InspectionDatasetWorkflow:
             except ActivityError as exc:
                 failures.append(f"upload of the output: {failure_message(exc)}")
 
+        # So do the working files of the runs, into the dataset's run folder. A run with
+        # annotated videos uploads hundreds of megabytes, hence the long timeout.
+        run_files_uploaded = 0
+        if not failures:
+            try:
+                runs = await workflow.execute_activity(
+                    activities.upload_runs, request,
+                    start_to_close_timeout=timedelta(hours=2), retry_policy=SHORT)
+                run_files_uploaded = runs["uploaded"]
+            except ActivityError as exc:
+                failures.append(f"upload of the runs: {failure_message(exc)}")
+
         error = "; ".join(failures) or None
         await self.finish(request.inspection_id, error)
         if error:
@@ -116,7 +129,8 @@ class InspectionDatasetWorkflow:
             media_processed=len(media["pending"]),
             result_path=assignment["result_path"],
             report_path=report["report_path"],
-            uploaded=uploaded)
+            uploaded=uploaded,
+            run_files_uploaded=run_files_uploaded)
 
     async def finish(self, inspection_id, error):
         await workflow.execute_activity(

@@ -9,8 +9,9 @@ class InspectionRepository:
     def __init__(self, session):
         self.session = session
 
-    def create(self, inspection_id, source_path):
-        inspection = Inspection(inspection_id=inspection_id, source_path=source_path)
+    def create(self, inspection_id, source_path, from_to=None):
+        inspection = Inspection(inspection_id=inspection_id, source_path=source_path,
+                                from_to=from_to)
         self.session.add(inspection)
         self.session.flush()
         return inspection

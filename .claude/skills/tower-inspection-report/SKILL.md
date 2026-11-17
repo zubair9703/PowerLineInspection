@@ -41,6 +41,7 @@ sample in `references/sample_inspection_report.pdf`.
 inspection_id
 tower
 ├── tower_id, tower_name
+├── from_to               the stretch of line the tower stands on; "not available" when null
 ├── tower_location        latitude, longitude, altitude_m
 ├── tower_detection       bbox, image_path (the frame used for the tower diagram), telemetry.captured_at
 ├── summary               not read: components are counted on the report's own images,
@@ -91,9 +92,12 @@ A class whose name ends in `_missing`, `_damaged`, `_broken`, `_corroded`, `_fau
   followed by one page per image.
 - **Issue** — a detection of a mapped defect class. Issues are numbered from 1, most severe first, and the
   number is drawn on the photo next to the defect.
-- **Component condition** — `DEFECT` (a defect of that component was found), `NORMAL` (seen, no defect
-  found) or `NOT SEEN` (not in that group's images). A defect class is shown on the row of its component:
-  `cotter_pin_missing` appears as "Cotter pin · 5 missing".
+- **Component condition** — `DEFECT` (a defect of that component was found) or `NORMAL` (seen, no defect
+  found). A component that is not in a group's images is left out of that group's page, and one that is in
+  none of the report's images is left out of the summary and the findings. In the findings table, a
+  component that one group has and another does not keeps its row, with the cell of the group
+  without it left empty. A defect
+  class is shown on the row of its component: `cotter_pin_missing` appears as "Cotter pin · 5 missing".
 - **Times seen** — a component is counted once for every image it appears in. These are not counts of
   parts on the tower.
 - **Phase flag** — the badge on the tower diagram. The YAML sets the rule: `flag_when_more_than` (flag a

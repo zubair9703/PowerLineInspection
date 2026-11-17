@@ -21,10 +21,12 @@ from Inspection.Image_Assignment.assignment import COMPONENT_KEYS, assign_images
 from Inspection.Image_Assignment.inspection_json import build_inspection, validate_inspection
 from Inspection.Input_Ingestion.dataset import (COMPONENTS, IMAGE, RGB, TOWER_IMAGE, list_media,
                                                 path_in_source, prepare_local_dataset)
-from Inspection.Input_Ingestion.s3 import prepare_s3_dataset, upload_output as upload
+from Inspection.Input_Ingestion.s3 import (prepare_s3_dataset, upload_output as upload,
+                                           upload_runs as upload_run_folders)
 from Inspection.config import PipelineConfig
 
 from .dto import DatasetRequest
+from .paths import run_path
 
 
 @activity.defn
@@ -60,15 +62,16 @@ def register_media(inspection_id: str, local_path: str) -> dict:
     run has not completed already: an inspection sent again after a failure does not
     repeat what succeeded. Zoomed images are routed to component detection only while
     it is switched on; otherwise they are recorded as not processed. An image of the
-    tower also has its earth peaks located while that is switched on.
+    tower also has its earth peaks located, and its circuits and phases checked by the
+    vision model, while each of those is switched on.
     """
     media = list_media(local_path)
     for item in media:
         if item["route"] == COMPONENTS and not settings.COMPONENT_DETECTION_ENABLED:
             item["route"] = None
-        item["detect_earth_peaks"] = (settings.EARTH_PEAK_DETECTION_ENABLED
-                                      and item["category"] == TOWER_IMAGE
-                                      and item["spectrum"] == RGB)
+        tower_image = item["category"] == TOWER_IMAGE and item["spectrum"] == RGB
+        item["detect_earth_peaks"] = settings.EARTH_PEAK_DETECTION_ENABLED and tower_image
+        item["circuit_phase_agent"] = settings.CIRCUIT_PHASE_AGENT_ENABLED and tower_image
 
     with session_scope() as session:
         rows = InspectionService(session).register_media(inspection_id, local_path, media)
@@ -90,7 +93,8 @@ def assign_images(inspection_id: str) -> dict:
     `runs/<inspection id>/`.
 
     The document names every image by its S3 path when the dataset came from S3, and
-    by its file name alone otherwise; it holds no path on the backend's own disk.
+    by its file name alone otherwise; it holds no path on the backend's own disk. It
+    carries the `from_to` the inspection was started with, or null when it had none.
 
     Nothing is written when no still has component detections, as when component
     detection is switched off: there is nothing to assign then. An inspection without a
@@ -131,6 +135,7 @@ def assign_images(inspection_id: str) -> dict:
         tower_id = Path(inspection.source_path.rstrip("/")).name
         s3_path = (inspection.source_path.rstrip("/")
                    if inspection.source_path.startswith("s3://") else None)
+        from_to = inspection.from_to
 
     if not any(still["detections"] is not None for still in stills):
         return {"result_path": None, "reason": "no still has component detections"}
@@ -139,7 +144,7 @@ def assign_images(inspection_id: str) -> dict:
     try:
         assignment = assign(references, stills, config)
         document = build_inspection(inspection_id, tower_id, tower_id.replace("_", " "),
-                                    stills, assignment, s3_path)
+                                    stills, assignment, s3_path, from_to)
         validate_inspection(document, [still["image_path"] for still in stills])
     except ValueError as exc:
         raise ApplicationError(str(exc), non_retryable=True) from exc
@@ -202,6 +207,35 @@ def upload_output(params: DatasetRequest) -> dict:
     except (ValueError, PermissionError) as exc:
         raise ApplicationError(str(exc), non_retryable=True) from exc
     return {"uploaded": uploaded}
+
+
+@activity.defn
+def upload_runs(params: DatasetRequest) -> dict:
+    """Upload the working files of the inspection's runs to its dataset's folder in S3.
+
+    Every media file that was run, video or image, has a run folder under `runs/` with
+    what its models and steps wrote: detections, telemetry, the annotated video. The
+    inspection has one too, with the assignment audit and the pages of the report. Each
+    of these folders goes to `<dataset S3 path>/run/<folder name>/`.
+
+    An inspection whose dataset came from a folder on the server has no S3 folder to
+    upload to, and nothing is uploaded for it. A refused upload fails without being
+    retried.
+    """
+    if not params.source_path.startswith("s3://"):
+        return {"uploaded": 0, "reason": "the dataset did not come from S3"}
+    with session_scope() as session:
+        inspection = InspectionService(session).get_inspection(params.inspection_id)
+        run_dirs = [run_path(media.id, media.media_path) for media in inspection.media]
+    run_dirs.append(settings.RUNS_DIR / params.inspection_id)
+    run_dirs = [directory for directory in run_dirs if directory.is_dir()]
+    try:
+        uploaded = upload_run_folders(run_dirs, params.source_path, settings.AWS_ACCESS_KEY_ID,
+                                      settings.AWS_SECRET_ACCESS_KEY)
+    except (ValueError, PermissionError) as exc:
+        raise ApplicationError(str(exc), non_retryable=True) from exc
+    return {"uploaded": len(uploaded), "run_folders": len(run_dirs),
+            "folder": f"{params.source_path.rstrip('/')}/run/"}
 
 
 @activity.defn

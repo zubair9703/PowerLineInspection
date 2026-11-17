@@ -50,6 +50,7 @@ def document():
             entry["keypoint"]["x"] = x
     return {"inspection_id": "TOWER_9-400KV-REGION", "tower": {
         "tower_id": "400KV_Tower_9", "tower_name": "400KV Tower 9", "s3_path": FOLDER,
+        "from_to": "Substation A - Substation B",
         "tower_location": {"latitude": 20.80535, "longitude": 85.2851686, "altitude_m": None},
         "tower_detection": {"confidence": 0.9, "bbox": [700, 100, 500, 900],
                             "image_path": f"{FOLDER}/Tower_image/RGB/tower.jpg",
@@ -117,7 +118,7 @@ def test_a_defect_is_shown_on_the_row_of_its_component(groups):
         groups["Circuit_E R"], components, alone, severity)}
     assert rows["Cotter pin"] == {"component": "Cotter pin", "seen": 2, "condition": "DEFECT",
                                   "notes": ["3 missing"]}
-    assert rows["PG clamp"]["condition"] == "NOT SEEN"
+    assert rows["PG clamp"]["condition"] is None           # not on this phase's images
 
 
 def test_a_defect_class_that_is_not_mapped_stops_the_report():
@@ -141,10 +142,19 @@ def test_the_pages_are_for_the_reader(tmp_path):
     assert "BODY_1" not in html and "UNASSIGNED_1" not in html      # not part of the report
     assert "Inspection date 28 Mar 2026" in " ".join(text.split())  # from the photos
     assert "400 kV Tower 9" in text and "not available" in text     # no altitude given
+    # The stretch of line given with the inspection: on the cover and the tower page.
+    assert " ".join(text.split()).count("From – To Substation A - Substation B") == 2
     assert not re.search(r"detections?\b|confiden|not_assessed", text, re.IGNORECASE)
     assert not re.search(r"IMG_|Circuit_|EarthPeak_|TOWER_9-400KV", text)
     assert text.count("400KV_Tower_9") == 1                         # the tower id: cover only
     assert "No component could be identified in this image." in text
+    # A component that was not seen is left out, on every page.
+    assert not re.search(r"not seen", text, re.IGNORECASE)
+    assert "PG clamp" not in text and "<td>Jumper cable</td>" not in html
+    # The earthing wire is on the earth peak only: its row of the findings table, the last
+    # table that lists it, is shown with the cells of the phases left empty.
+    row = re.findall(r"<tr><td>Earthing wire</td>(.*?)</tr>", html)[-1]
+    assert row.count('<td class=""></td>') == 7 and row.count(">NO<") == 1
 
 
 def test_a_photo_without_a_file_stops_the_report(tmp_path):
@@ -165,3 +175,13 @@ def test_the_pdf_has_every_page_and_names_the_report_as_its_creator(tmp_path):
     assert len(pdf.pages) == result["pages"] == 21
     assert pdf.metadata.title == "400 kV Tower 9 – Inspection report"
     assert pdf.metadata.creator == PDF_CREATOR
+
+
+def test_a_document_without_from_to_says_so_and_guesses_nothing(tmp_path):
+    none_given, from_before_the_field = document(), document()
+    none_given["tower"]["from_to"] = None
+    del from_before_the_field["tower"]["from_to"]
+    for inspection in (none_given, from_before_the_field):
+        html = build_report(inspection, write_photos(tmp_path, inspection), REPORT_DIR,
+                            tmp_path / "work")[0].read_text()
+        assert html.count("<td>From – To</td><td>not available</td>") == 2

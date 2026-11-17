@@ -16,8 +16,8 @@ from Database.Services import DuplicateInspection, InspectionService, MediaServi
 from Inspection.Input_Ingestion.inspection_id import normalize_inspection_id, parse_dataset_name
 
 from .dependencies import get_session, get_temporal_client
-from .schemas import (ComponentDetectionRead, EarthPeakDetectionRead, FrameDetectionRead,
-                      FramePage,
+from .schemas import (CircuitPhaseDetectionRead, ComponentDetectionRead,
+                      EarthPeakDetectionRead, FrameDetectionRead, FramePage,
                       ImageTelemetryRead, InspectionCreate, InspectionDetail, InspectionRead,
                       InspectionStarted, MediaRead, VideoTelemetryPage, VideoTelemetryRead,
                       VideoTelemetrySummaryRead)
@@ -36,6 +36,9 @@ async def start_inspection(body: InspectionCreate, session=Depends(get_session))
     the folder it is stored in is its region. Nothing is downloaded or inferred here: the
     workflow brings the dataset in, checks it against the input contract and runs its
     media, and reports what it finds on the inspection.
+
+    `from_to` is optional: the stretch of line the tower stands on. It is stored with the
+    inspection as it was given, and appears in the inspection document and the report.
     """
     if body.source_path.startswith("s3://"):
         source = body.source_path.rstrip("/")
@@ -58,7 +61,8 @@ async def start_inspection(body: InspectionCreate, session=Depends(get_session))
 
     service = InspectionService(session)
     try:
-        inspection = service.start_inspection(inspection_id, source)
+        from_to = (body.from_to or "").strip() or None       # blank counts as not given
+        inspection = service.start_inspection(inspection_id, source, from_to)
     except DuplicateInspection as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
 
@@ -127,6 +131,17 @@ def get_components(media_id: int, session=Depends(get_session)):
     if detection is None:
         raise HTTPException(status_code=404,
                             detail="no component detection for this media")
+    return detection
+
+
+@media.get("/{media_id}/circuit-phases", response_model=CircuitPhaseDetectionRead)
+def get_circuit_phases(media_id: int, session=Depends(get_session)):
+    """The circuits and phase points the vision model gave for an image of the tower,
+    beside the ones the circuit and phase model proposed."""
+    detection = MediaService(session).get_circuit_phase_detection(media_id)
+    if detection is None:
+        raise HTTPException(status_code=404,
+                            detail="no circuit and phase detection for this media")
     return detection
 
 

@@ -13,13 +13,14 @@ is missing is downloaded from the same place under the S3 path:
 An inspection dataset is named by its own S3 path, s3://bucket/.../<region>/<dataset>,
 and is downloaded to the input folder under its inspection ID. When the inspection is
 done, its final document and its report are uploaded back into the dataset's folder,
-under `output/`:
+under `output/`, and the working files of its runs under `run/`:
 
     output/<inspection ID>/Inspections.json       ->  s3://bucket/.../<dataset>/output/Inspections.json
     output/<inspection ID>/<tower>_inspection_report.pdf  ->  .../<dataset>/output/<the same name>
+    runs/<run folder>/...                         ->  s3://bucket/.../<dataset>/run/<run folder>/...
 
-That `output/` folder is the backend's own, and is not part of the dataset when it is
-downloaded again.
+The `output/` and `run/` folders are the backend's own, and are not part of the dataset
+when it is downloaded again.
 
 Every download goes to a folder beside its target, which is renamed into place when the
 last file has arrived: an interrupted download never looks like a complete folder. Hidden
@@ -35,7 +36,10 @@ from botocore.exceptions import ClientError
 from .dataset import complete_copy, empty_partial, list_media, reusable_copy
 
 FOLDERS = ("Models", "knowledge", "report")
-OUTPUT_FOLDER = "output"        # in a dataset's S3 folder: what the backend uploaded
+# In a dataset's S3 folder, what the backend uploaded: the inspection's results, and
+# the working files of its runs.
+OUTPUT_FOLDER = "output"
+RUN_FOLDER = "run"
 
 
 def split_s3_path(s3_path):
@@ -135,7 +139,7 @@ def prepare_s3_dataset(s3_path, target, access_key_id, secret_access_key):
     bucket, prefix = split_s3_path(s3_path)
     client = s3_client(access_key_id, secret_access_key)
     files = {name: size for name, size in list_files(client, bucket, prefix).items()
-             if not name.startswith(OUTPUT_FOLDER + "/")}
+             if not name.startswith((OUTPUT_FOLDER + "/", RUN_FOLDER + "/"))}
     if not files:
         raise ValueError(f"no dataset found at {s3_path}")
 
@@ -159,6 +163,29 @@ def prepare_s3_dataset(s3_path, target, access_key_id, secret_access_key):
     return False
 
 
+def upload_directory(client, bucket, prefix, directory):
+    """Upload every file of `directory` under `prefix`, keeping its path below the
+    directory; hidden files are left out. Returns the S3 paths of the uploaded files.
+
+    S3 has no folders of its own: uploading the first file under a prefix is what makes
+    the folder appear. Raises PermissionError when S3 refuses a file.
+    """
+    uploaded = []
+    for path in sorted(Path(directory).rglob("*")):
+        relative = path.relative_to(directory)
+        if not path.is_file() or any(part.startswith(".") for part in relative.parts):
+            continue
+        key = f"{prefix}{relative.as_posix()}"
+        try:
+            client.upload_file(str(path), bucket, key)
+        except ClientError as exc:
+            raise PermissionError(
+                f"S3 refused the upload of s3://{bucket}/{key} ({exc}). The access key "
+                "needs s3:PutObject on this path.") from exc
+        uploaded.append(f"s3://{bucket}/{key}")
+    return uploaded
+
+
 def upload_output(output_dir, dataset_s3_path, access_key_id, secret_access_key):
     """Upload an inspection's output folder into its dataset's S3 folder, as `output/`.
 
@@ -168,17 +195,20 @@ def upload_output(output_dir, dataset_s3_path, access_key_id, secret_access_key)
     """
     bucket, prefix = split_s3_path(dataset_s3_path.rstrip("/"))
     client = s3_client(access_key_id, secret_access_key)
+    return upload_directory(client, bucket, f"{prefix}{OUTPUT_FOLDER}/", output_dir)
+
+
+def upload_runs(run_dirs, dataset_s3_path, access_key_id, secret_access_key):
+    """Upload the run folders of an inspection into its dataset's S3 folder, as `run/`.
+
+    Each folder of `run_dirs` goes to <dataset_s3_path>/run/<the folder's name>/, with
+    everything in it, in place of what an earlier run uploaded there. Returns the S3
+    paths of the uploaded files. Raises PermissionError when S3 refuses a file.
+    """
+    bucket, prefix = split_s3_path(dataset_s3_path.rstrip("/"))
+    client = s3_client(access_key_id, secret_access_key)
     uploaded = []
-    for path in sorted(Path(output_dir).rglob("*")):
-        relative = path.relative_to(output_dir)
-        if not path.is_file() or any(part.startswith(".") for part in relative.parts):
-            continue
-        key = f"{prefix}{OUTPUT_FOLDER}/{relative.as_posix()}"
-        try:
-            client.upload_file(str(path), bucket, key)
-        except ClientError as exc:
-            raise PermissionError(
-                f"S3 refused the upload of s3://{bucket}/{key} ({exc}). The access key "
-                "needs s3:PutObject on this path.") from exc
-        uploaded.append(f"s3://{bucket}/{key}")
+    for directory in run_dirs:
+        uploaded += upload_directory(
+            client, bucket, f"{prefix}{RUN_FOLDER}/{Path(directory).name}/", directory)
     return uploaded

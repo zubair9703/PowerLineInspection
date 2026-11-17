@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class InspectionCreate(BaseModel):
@@ -15,6 +15,9 @@ class InspectionCreate(BaseModel):
     # (.../<region>/<dataset>).
     source_path: str
     max_frames: int | None = None       # videos only; the whole clip by default
+    # Optional: the stretch of line the tower stands on, from where to where, in any
+    # wording. It is kept with the inspection and shown in its document and its report.
+    from_to: str | None = Field(default=None, max_length=255)
 
 
 class InspectionStarted(BaseModel):
@@ -59,6 +62,7 @@ class InspectionRead(BaseModel):
     inspection_id: str
     source_path: str
     local_path: str | None
+    from_to: str | None
     result_path: str | None
     report_path: str | None
     workflow_id: str | None
@@ -103,6 +107,26 @@ class ComponentDetectionRead(BaseModel):
     openai_input_tokens: int | None
     openai_cached_input_tokens: int | None
     openai_output_tokens: int | None
+    created_at: datetime
+
+
+class CircuitPhaseDetectionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    media_id: int
+    inspection_id: str | None
+    image_id: str
+    inference_mode: str
+    ml_detections: list | None
+    openai_detections: list
+    circuit_count: int
+    openai_message: str
+    openai_model: str | None
+    openai_input_tokens: int | None
+    openai_cached_input_tokens: int | None
+    openai_output_tokens: int | None
+    workflow_id: str | None
+    run_id: str | None
     created_at: datetime
 
 

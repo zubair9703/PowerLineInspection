@@ -39,6 +39,9 @@ class PipelineConfig:
     # vision model corrects them and adds what was missed; its list is the final one.
     # `openai_model` picks the model of that family; Sol is one of them.
     component_detector: bool = True  # False = AI-only: the vision model works alone
+    # The same for the circuits and phases of the tower image, where the vision model runs
+    # after the circuit and phase model: True passes the model's circuits on to it.
+    circuit_phase_detector: bool = True
     component_conf: float = 0.25    # lowest detector score passed on to the vision model
     openai_model: str = "gpt-6.1-sol"
     openai_effort: str = "medium"   # how hard the model thinks: low, medium, high, xhigh, max

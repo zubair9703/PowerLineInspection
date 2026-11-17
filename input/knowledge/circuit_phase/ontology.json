@@ -1,0 +1,81 @@
+{
+  "name": "powerline_circuits_and_phases",
+  "version": "powerline-circuit-phase-reference-v3",
+  "classes": [
+    {
+      "id": 0,
+      "key": "circuit",
+      "name": "Circuit",
+      "definition": "One three-phase grouping on a transmission tower, represented by a bounding rectangle and three ordered phase locations: R, Y, and B. Treat each distinguishable grouping as one circuit instance. The rectangle covers the phase assembly region, not the entire tower or the long conductor spans.",
+      "aliases": [
+        "circuit",
+        "three-phase circuit"
+      ],
+      "appearance_notes": [
+        "A circuit may appear as three vertically separated phase positions, or as a triangular arrangement spanning more than one side of the mast.",
+        "Two visible circuit groups can appear on opposite sides of a tower. Keep their phase points associated with their own circuit, even when the groups overlap in projection.",
+        "A three-circuit configuration is represented by three circuit instances, each with its own R, Y, B keypoints: nine phase locations in total. Circuit count is independent of tower capacity.",
+        "In a three-group view, two circuit outlines may partly overlap while the third is separated. Preserve all distinguishable groups and their phase associations; do not merge instances because their outlines overlap.",
+        "An oblique camera angle can make one circuit appear higher, wider, or closer than another. Image height alone does not determine phase identity.",
+        "An aligned view can compress the visible phase assemblies into a narrow strip. One visible circuit region does not establish the tower's total circuit count.",
+        "Insulator strings and their supporting crossarms help locate phase assemblies. Do not confuse an earth-wire peak or an isolated conductor span with a circuit.",
+        "Distant towers, textured ground, vegetation, and crossing wires can obscure the phase locations. Preserve only supported geometry; do not infer unseen assemblies.",
+        "A circuit is the object class. R, Y, and B are ordered keypoint roles within that object, defined in the phase_keypoints section of this ontology.",
+        "The phase names follow the reference convention and do not establish field-verified electrical sequence or equipment condition."
+      ],
+      "example_images": [],
+      "coco_id": 1,
+      "yolo_id": 0
+    }
+  ],
+  "scope": "One shared circuit-and-phase definition for all tower capacities.",
+  "phase_keypoints": {
+    "parent_class_key": "circuit",
+    "geometry": "keypoint",
+    "keypoint_order": [
+      "R",
+      "Y",
+      "B"
+    ],
+    "keypoint_shape": [
+      3,
+      3
+    ],
+    "keypoints": [
+      {
+        "index": 0,
+        "key": "R",
+        "name": "R phase",
+        "definition": "The R-designated phase position at the supported conductor or insulator assembly within one circuit. It occupies the first slot of the ordered keypoint list.",
+        "marker_color": "#ff4b4b"
+      },
+      {
+        "index": 1,
+        "key": "Y",
+        "name": "Y phase",
+        "definition": "The Y-designated phase position at the supported conductor or insulator assembly within the same circuit. It occupies the second slot of the ordered keypoint list.",
+        "marker_color": "#ffe14a"
+      },
+      {
+        "index": 2,
+        "key": "B",
+        "name": "B phase",
+        "definition": "The B-designated phase position at the supported conductor or insulator assembly within the same circuit. It occupies the third slot of the ordered keypoint list.",
+        "marker_color": "#389bff"
+      }
+    ],
+    "visibility_values": {
+      "0": "not labeled; do not render or infer a position",
+      "1": "labeled but occluded",
+      "2": "visible"
+    },
+    "interpretation_rules": [
+      "Keep the R, Y, B order attached to each circuit instance; do not mix points from separate circuits.",
+      "Three circuit instances require three separate R, Y, B sets. A phase point belongs to its own circuit even when nearby points from another circuit overlap in projection.",
+      "The marker colors encode phase roles. They do not describe the physical color of the wires or hardware.",
+      "Vertical arrangements often show separated levels, while triangular arrangements distribute the roles across the mast. Do not rename phases by sorting image coordinates.",
+      "A phase location is a point, not an individual insulator disc or a bounding box for the whole conductor.",
+      "The phase roles describe the reference labeling convention, not an electrical sequence measurement."
+    ]
+  }
+}

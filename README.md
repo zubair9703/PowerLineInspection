@@ -35,10 +35,11 @@ Then fill in `.env`:
 | `OPENAI_API_KEY` | your OpenAI key, needed for component and earth-peak detection |
 | `COMPONENT_DETECTION_ENABLED` | `true` to detect components on the zoomed images |
 | `EARTH_PEAK_DETECTION_ENABLED` | `true` to locate the earth peaks on the image of the tower |
+| `CIRCUIT_PHASE_AGENT_ENABLED` | `true` to have the vision model check the circuits and phases on the image of the tower |
 | `CHROME_PATH` | only if Chrome or Chromium is not found by itself: the path of its program |
 
-Component and earth-peak detection send images to OpenAI and are billed. Leave both
-`false` to run without any cost.
+These three send images to OpenAI and are billed. Leave them `false` to run without any
+cost.
 
 ## 3. Database migrations
 
@@ -161,6 +162,18 @@ curl -X POST localhost:8000/inspections -H 'content-type: application/json' \
 The answer gives the inspection ID, for example `TOWER_2-400KV-SITE_B-KAMALANGA`. It is
 built from the tower folder's name and the region, which is the folder above it.
 
+You can also say which stretch of line the tower stands on, with `from_to`. It is
+optional and taken as you write it:
+
+```bash
+curl -X POST localhost:8000/inspections -H 'content-type: application/json' \
+  -d '{"source_path": "s3://powerlinee/RawDataset/Kamalanga/400KV_Tower_2_Site_B",
+       "from_to": "Substation A - Substation B"}'
+```
+
+It is stored with the inspection, written to `Inspections.json` as `tower.from_to` (null
+when you gave none) and shown in the report.
+
 The dataset folder must look like this:
 
 ```text
@@ -200,6 +213,10 @@ two places:
 
 The inspection also gives both paths, as `result_path` and `report_path`.
 
+The working files of every run, video and image, are uploaded as well, to
+`<dataset S3 path>/run/`: one folder per file that was run, with its detections,
+telemetry and, for a video, the annotated video.
+
 The report covers the circuit phases and the earth peaks. To change how a defect is
 rated, or the logos in the page headers, edit the files in `input/report/`:
 
@@ -222,6 +239,7 @@ Results of a single file are read by its `id`, which the inspection lists:
 | --- | --- |
 | `GET /media/{id}` | the file and how its run ended |
 | `GET /media/{id}/frames` | tower, circuit and phase detections |
+| `GET /media/{id}/circuit-phases` | circuits and phase points as the vision model gave them, with the model's own, for the image of the tower |
 | `GET /media/{id}/earth-peaks` | earth peaks, for the image of the tower |
 | `GET /media/{id}/components` | components, for a zoomed image |
 | `GET /media/{id}/image-telemetry` | telemetry of an image |

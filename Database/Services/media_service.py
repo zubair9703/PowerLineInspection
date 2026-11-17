@@ -8,7 +8,8 @@ every result row stored for it also carries the ID of the inspection it belongs 
 from datetime import datetime, timezone
 
 from ..Models import STATUS_COMPLETED, STATUS_FAILED, STATUS_RUNNING
-from ..Repositories import (ComponentDetectionRepository, EarthPeakDetectionRepository,
+from ..Repositories import (CircuitPhaseDetectionRepository, ComponentDetectionRepository,
+                            EarthPeakDetectionRepository,
                             FrameDetectionRepository, ImageTelemetryRepository,
                             InspectionMediaRepository, VideoTelemetryRepository,
                             VideoTelemetrySummaryRepository)
@@ -41,6 +42,7 @@ class MediaService:
         self.frames = FrameDetectionRepository(session)
         self.components = ComponentDetectionRepository(session)
         self.earth_peaks = EarthPeakDetectionRepository(session)
+        self.circuit_phases = CircuitPhaseDetectionRepository(session)
         self.image_telemetry = ImageTelemetryRepository(session)
         self.video_telemetry = VideoTelemetryRepository(session)
         self.telemetry_summaries = VideoTelemetrySummaryRepository(session)
@@ -62,6 +64,9 @@ class MediaService:
 
     def get_earth_peak_detection(self, media_id):
         return self.earth_peaks.get_for_media(media_id)
+
+    def get_circuit_phase_detection(self, media_id):
+        return self.circuit_phases.get_for_media(media_id)
 
     def get_image_telemetry(self, media_id):
         return self.image_telemetry.get_for_media(media_id)
@@ -187,6 +192,31 @@ class MediaService:
             "openai_input_tokens": usage.get("input_tokens"),
             "openai_cached_input_tokens": usage.get("cached_input_tokens"),
             "openai_output_tokens": usage.get("output_tokens"),
+        })
+
+    def save_circuit_phase_detection(self, media_id, result, workflow_id, run_id):
+        """Store the circuits and phase points the vision model gave for an image.
+
+        `result` is what the circuit and phase detection returned. `workflow_id` and
+        `run_id` name the phase detection workflow it ran in.
+        """
+        media = self._require(media_id)
+        ml_output, openai_output = result["ml_output"], result["openai_output"]
+        usage = result.get("openai_usage") or {}
+        return self.circuit_phases.replace(media_id, {
+            "inspection_id": media.inspection_id,
+            "image_id": result["image_id"],
+            "inference_mode": result["inference_mode"],
+            "ml_detections": ml_output["detections"] if ml_output else None,
+            "openai_detections": openai_output["detections"],
+            "circuit_count": len(openai_output["detections"]),
+            "openai_message": openai_output["message"],
+            "openai_model": usage.get("model"),
+            "openai_input_tokens": usage.get("input_tokens"),
+            "openai_cached_input_tokens": usage.get("cached_input_tokens"),
+            "openai_output_tokens": usage.get("output_tokens"),
+            "workflow_id": workflow_id,
+            "run_id": run_id,
         })
 
     def save_earth_peak_detection(self, media_id, result, workflow_id, run_id):

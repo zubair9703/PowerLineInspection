@@ -1,3 +1,4 @@
+from .circuit_phase_detection import CircuitPhaseDetection
 from .component_detection import ComponentDetection
 from .earth_peak_detection import EarthPeakDetection
 from .frame_detection import FrameDetection
@@ -9,5 +10,5 @@ from .video_telemetry import VideoTelemetry
 from .video_telemetry_summary import VideoTelemetrySummary
 
 __all__ = ["Inspection", "InspectionMedia", "FrameDetection", "ComponentDetection",
-           "EarthPeakDetection", "ImageTelemetry", "VideoTelemetry", "VideoTelemetrySummary", "STATUS_PENDING",
+           "CircuitPhaseDetection", "EarthPeakDetection", "ImageTelemetry", "VideoTelemetry", "VideoTelemetrySummary", "STATUS_PENDING",
            "STATUS_RUNNING", "STATUS_COMPLETED", "STATUS_FAILED", "STATUS_NOT_PROCESSED"]

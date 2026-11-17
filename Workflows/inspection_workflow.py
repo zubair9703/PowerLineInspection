@@ -9,7 +9,9 @@ The media is an image or a video. Both go through the two models and the merge. 
 is extracted from the media itself, or from the telemetry file beside it when the media
 carries none. Only a video is annotated: the annotation activity is not run for an image.
 An image of the tower also has its earth peaks located, as a third child workflow after
-the phases, when the request asks for it.
+the phases, when the request asks for it. When the request asks for the vision model's
+check of the circuits and phases, the phase workflow runs it after its model, and what
+follows uses the circuits the vision model returned.
 """
 
 from datetime import timedelta
@@ -86,7 +88,7 @@ class InspectionWorkflow:
                 PhaseDetectionWorkflow.run,
                 PhaseDetectionParams(request.media_id, request.media_path,
                                      request.media_type, towers["detections_path"],
-                                     request.max_frames),
+                                     request.max_frames, request.circuit_phase_agent),
                 id=f"{info.workflow_id}-phases")
 
             # The earth peaks of the tower, on its image, once its phases are known.

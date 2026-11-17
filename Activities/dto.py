@@ -47,6 +47,7 @@ class DatasetResult:
     result_path: str | None = None      # the inspection document; None when it was not built
     report_path: str | None = None      # the client's report (PDF); None when it was not made
     uploaded: list[str] | None = None   # the S3 paths the output was uploaded to
+    run_files_uploaded: int = 0         # how many files of the runs went to S3
 
 
 @dataclass
@@ -57,6 +58,7 @@ class MediaRequest:
     max_frames: int | None = None
     telemetry_path: str | None = None   # the telemetry file beside the media, where there is one
     detect_earth_peaks: bool = False    # images of the tower, when the backend has it enabled
+    circuit_phase_agent: bool = False   # the same: the vision model's check of the circuits
 
 
 @dataclass
@@ -92,6 +94,15 @@ class PhaseDetectionParams:
     media_type: str
     tower_detections_path: str
     max_frames: int | None = None
+    openai_agent: bool = False          # the vision model checks the circuits afterwards
+
+
+@dataclass
+class CircuitPhasePersistParams:
+    media_id: int
+    result_path: str
+    workflow_id: str
+    run_id: str
 
 
 @dataclass

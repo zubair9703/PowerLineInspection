@@ -29,21 +29,25 @@ class InspectionService:
             raise LookupError(f"inspection {inspection_id} does not exist")
         return inspection
 
-    def start_inspection(self, inspection_id, source_path):
+    def start_inspection(self, inspection_id, source_path, from_to=None):
         """Open the inspection of a dataset.
+
+        `from_to` is the stretch of line the tower stands on, when the request gave one.
 
         An ID that is already in use is never overwritten. The one exception is an
         inspection that failed: it is reopened, so a dataset can be corrected and sent
-        again, and the media that had already completed are kept.
+        again, and the media that had already completed are kept. It keeps the `from_to`
+        it had unless it is sent again with another.
         """
         existing = self.inspections.get(inspection_id)
         if existing is None:
-            return self.inspections.create(inspection_id, source_path)
+            return self.inspections.create(inspection_id, source_path, from_to)
         if existing.status != STATUS_FAILED:
             raise DuplicateInspection(f"inspection {inspection_id} already exists with status "
                                       f"{existing.status}; it is not started again")
         return self.inspections.update(existing, {
             "source_path": source_path,
+            "from_to": from_to or existing.from_to,
             "status": STATUS_PENDING,
             "error": None,
             "completed_at": None,

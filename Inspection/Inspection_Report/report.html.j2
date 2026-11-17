@@ -106,7 +106,6 @@
   .conditions .number { width: 30mm; padding-right: 3mm; text-align: right; }
   .conditions .condition { width: 24mm; text-align: right; }
   .conditions .chip { min-width: 20mm; font-size: 6.6pt; }
-  .conditions .not-seen td { color: #999; }
   .conditions .defect-note { color: #d63a2f; font-weight: bold; }
   .conditions .explain { margin-top: 2.5mm; font-size: 7pt; color: #555; }
   .strip { width: 46mm; height: 102mm; background: #f3f3f3; border-radius: 2mm; overflow: hidden;
@@ -142,7 +141,6 @@
   .findings td:first-child { width: 46mm; text-align: left; }
   .findings .yes { background: #d63a2f; color: #fff; font-weight: bold; }
   .findings .no { color: #2e9d57; font-weight: bold; }
-  .findings .not-seen { color: #888; }
 </style>
 </head>
 <body>
@@ -189,6 +187,7 @@
       <div class="name">{{ tower_name }}</div>
       <table class="facts">
         <tr><td>Tower ID</td><td>{{ tower_id }}</td></tr>
+        <tr><td>From – To</td><td>{{ from_to }}</td></tr>
         <tr><td>Location</td><td>{{ location }}</td></tr>
         <tr><td>Inspection date</td><td>{{ inspection_date }}</td></tr>
         <tr><td>Report date</td><td>{{ report_date }}</td></tr>
@@ -207,6 +206,7 @@
     <div class="side">
       <table class="facts">
         <tr><td>Tower</td><td>{{ tower_name }}</td></tr>
+        <tr><td>From – To</td><td>{{ from_to }}</td></tr>
         <tr><td>Location</td><td>{{ location }}</td></tr>
         <tr><td>Altitude</td><td>{% if altitude is none %}not available{% else %}{{ "%.1f"|format(altitude) }} m{% endif %}</td></tr>
         <tr><td>Circuits</td><td>{{ circuit_names|length }} ({{ circuit_names|join(", ") }})</td></tr>
@@ -262,7 +262,7 @@
     <table class="rows">
       <tr><th>Component</th><th class="number">Times seen in the images</th></tr>
       {% for row in components_seen %}
-      <tr><td>{{ row.component }}</td><td class="number">{{ row.count or "—" }}</td></tr>
+      <tr><td>{{ row.component }}</td><td class="number">{{ row.count }}</td></tr>
       {% endfor %}
     </table>
     <p class="note">A component is counted once for every image it appears in, so these are not numbers of parts on the tower.</p>
@@ -321,18 +321,20 @@
   <div class="group-top">
     <div class="conditions">
       <b>{{ dot(group.colour) }}Component condition</b>
+      {% if page.conditions %}
       <table style="margin-top: 2mm">
         <tr><th>Component</th><th class="number">Times seen</th><th></th></tr>
         {% for row in page.conditions %}
-        <tr class="{{ 'not-seen' if row.condition == 'NOT SEEN' }}">
+        <tr>
           <td>{{ row.component }}{% for note in row.notes %} <span class="defect-note">· {{ note }}</span>{% endfor %}</td>
           <td class="number">{{ row.seen or "—" }}</td>
           <td class="condition"><span class="chip" style="background: {{ condition_colours[row.condition] }}">{{ row.condition }}</span></td>
         </tr>
         {% endfor %}
       </table>
-      <div class="explain"><b>DEFECT</b> defect found{% if group.issues %} (see p. {% for issue_page in group.issues|map(attribute="page")|unique %}{{ page_link(issue_page) }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %} · <b>NORMAL</b> no defect found · <b>NOT SEEN</b> not in this {{ "phase's" if group.phase else "earth peak's" }} images. A component is counted once for every image it appears in.</div>
+      <div class="explain"><b>DEFECT</b> defect found{% if group.issues %} (see p. {% for issue_page in group.issues|map(attribute="page")|unique %}{{ page_link(issue_page) }}{% if not loop.last %}, {% endif %}{% endfor %}){% endif %} · <b>NORMAL</b> no defect found. A component is counted once for every image it appears in.</div>
       {{ severity_key() }}
+      {% endif %}
       <div class="explain">{{ counted(group.images|length, "image") }}{% if page.distances %}, {{ page.distances }} from the tower{% endif %} · {{ counted(group.issues|length, "issue") }}</div>
     </div>
     <div class="strip"><img src="{{ group.strip }}" alt="{{ group.title }}"></div>
@@ -399,10 +401,10 @@
     <tr><th rowspan="2">Component</th>{% for cell in findings_header %}<th colspan="{{ cell.span }}">{{ cell.over }}</th>{% endfor %}</tr>
     <tr>{% for group in groups %}<th>{{ group.column.name }}</th>{% endfor %}</tr>
     {% for row in findings %}
-    <tr><td>{{ row.component }}</td>{% for cell in row.cells %}<td class="{{ cell|lower|replace(' ', '-') }}">{{ cell }}</td>{% endfor %}</tr>
+    <tr><td>{{ row.component }}</td>{% for cell in row.cells %}<td class="{{ cell|lower }}">{{ cell }}</td>{% endfor %}</tr>
     {% endfor %}
   </table>
-  <p class="note" style="line-height: 1.6"><b>YES</b> a defect of this component was found. <b>NO</b> the component was seen and no defect was found. <b>NOT SEEN</b> the component does not appear in the images.</p>
+  <p class="note" style="line-height: 1.6"><b>YES</b> a defect of this component was found. <b>NO</b> the component was seen and no defect was found.</p>
   {{ foot(number, "Findings") }}
 </section>
 

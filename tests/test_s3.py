@@ -22,6 +22,7 @@ OBJECTS = {
     "RawDataset/Kamalanga/400KV_Tower_2_Site_B/Tower_image/RGB/tower.telemetry.json": b"{}",
     "RawDataset/Kamalanga/400KV_Tower_2_Site_B/image/RGB/zoom.JPG": b"zoom",
     "RawDataset/Kamalanga/400KV_Tower_2_Site_B/output/Inspections.json": b"an earlier result",
+    "RawDataset/Kamalanga/400KV_Tower_2_Site_B/run/000001_flight/towers.jsonl": b"an earlier run",
     "RawDataset/Kamalanga/Broken/Images/RGB/zoom.JPG": b"zoom",
 }
 DATASET = "s3://powerline/RawDataset/Kamalanga/400KV_Tower_2_Site_B"
@@ -104,6 +105,7 @@ def test_a_dataset_is_downloaded_once_and_reused(tmp_path, fake_s3):
     assert (target / "Tower_image/RGB/tower.telemetry.json").exists()
     assert not (target / ".DS_Store").exists()
     assert not (target / "output").exists()         # the backend's own uploads are not data
+    assert not (target / "run").exists()
     assert '"source_path": "' + DATASET + '"' in (target / ".ingestion_complete.json").read_text()
 
     fake_s3.downloads.clear()
@@ -132,3 +134,23 @@ def test_the_output_folder_is_uploaded_into_the_dataset_folder(tmp_path, fake_s3
     assert uploaded == [DATASET + "/output/Inspections.json"]
     key = ("powerline", "RawDataset/Kamalanga/400KV_Tower_2_Site_B/output/Inspections.json")
     assert fake_s3.uploads == {key: b'{"inspection_id": "x"}'}
+
+
+def test_the_run_folders_are_uploaded_into_the_run_folder_of_the_dataset(tmp_path, fake_s3):
+    video_run = tmp_path / "runs" / "000007_flight"
+    image_run = tmp_path / "runs" / "000008_zoom"
+    (video_run / "nested").mkdir(parents=True)
+    image_run.mkdir()
+    (video_run / "towers.jsonl").write_text("towers")
+    (video_run / "nested" / "annotated.mp4").write_bytes(b"video")
+    (image_run / "components.json").write_text("{}")
+    (image_run / ".DS_Store").write_bytes(b"finder")
+
+    uploaded = s3.upload_runs([video_run, image_run], DATASET, "ID", "SECRET")
+
+    folder = "RawDataset/Kamalanga/400KV_Tower_2_Site_B/run/"
+    assert uploaded == [f"s3://powerline/{folder}{name}" for name in (
+        "000007_flight/nested/annotated.mp4", "000007_flight/towers.jsonl",
+        "000008_zoom/components.json")]
+    assert fake_s3.uploads[("powerline", folder + "000007_flight/nested/annotated.mp4")] == b"video"
+    assert len(fake_s3.uploads) == 3                # the hidden file stays behind

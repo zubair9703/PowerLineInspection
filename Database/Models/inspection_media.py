@@ -62,6 +62,8 @@ class InspectionMedia(Base):
         back_populates="media", cascade="all, delete-orphan")
     earth_peaks: Mapped["EarthPeakDetection | None"] = relationship(
         back_populates="media", cascade="all, delete-orphan")
+    circuit_phases: Mapped["CircuitPhaseDetection | None"] = relationship(
+        back_populates="media", cascade="all, delete-orphan")
     image_telemetry: Mapped["ImageTelemetry | None"] = relationship(
         back_populates="media", cascade="all, delete-orphan")
     video_telemetry: Mapped[list["VideoTelemetry"]] = relationship(

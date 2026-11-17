@@ -69,6 +69,14 @@ EARTH_PEAK_DETECTION_ENABLED = os.getenv("EARTH_PEAK_DETECTION_ENABLED",
 EARTH_PEAK_KNOWLEDGE_DIR = _path("EARTH_PEAK_KNOWLEDGE_DIR",
                                  INPUT_DIR / KNOWLEDGE_FOLDER / "earth_peak")
 
+# The vision model's check of the circuits and phases on the image of the tower. After the
+# circuit and phase model, the same OpenAI vision model corrects what it proposed, or
+# finds the circuits by itself. Billed too, so off until switched on; needs OPENAI_API_KEY.
+CIRCUIT_PHASE_AGENT_ENABLED = os.getenv("CIRCUIT_PHASE_AGENT_ENABLED",
+                                        "false").lower() == "true"
+CIRCUIT_PHASE_KNOWLEDGE_DIR = _path("CIRCUIT_PHASE_KNOWLEDGE_DIR",
+                                    INPUT_DIR / KNOWLEDGE_FOLDER / "circuit_phase")
+
 # The inspection report for the client, a PDF made from the inspection document. Its
 # severity table, defect class mapping and logos are in the report folder.
 # The pages are printed with headless Chrome or Chromium: CHROME_PATH names the program,

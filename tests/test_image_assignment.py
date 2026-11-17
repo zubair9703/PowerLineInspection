@@ -103,10 +103,12 @@ def test_every_still_goes_to_one_place_on_the_tower():
 
     folder = "s3://bucket/RawDataset/Test/400KV_Tower_1_Site_A"
     document = build_inspection("TOWER_1-400KV-SITE_A-TEST", "400KV_Tower_1_Site_A",
-                                "400KV Tower 1 Site A", stills, assignment, folder)
+                                "400KV Tower 1 Site A", stills, assignment, folder,
+                                from_to="Substation A - Substation B")
     validate_inspection(document, [s["image_path"] for s in stills])
     tower = document["tower"]
     assert tower["s3_path"] == folder
+    assert tower["from_to"] == "Substation A - Substation B"       # as it was given
     assert [c["circuit_id"] for c in tower["circuits"]] == ["Circuit_W", "Circuit_E"]
     assert tower["summary"]["image_counts"] == {"phase": 12, "earth_peak": 1, "tower_body": 1,
                                                 "unassigned": 2}
@@ -167,6 +169,7 @@ def test_earth_peaks_located_on_the_reference_are_the_ones_in_the_document():
     assignment = assign_images([twin], stills, PipelineConfig())
     document = build_inspection("ID", "400KV_Tower_1_Site_A", "name", stills, assignment)
     validate_inspection(document, [s["image_path"] for s in stills])
+    assert document["tower"]["from_to"] is None                     # none was given
     west, east = document["tower"]["earth_peaks"]
     assert (west["keypoint"], len(west["images"])) == \
         ({"x": 760.0, "y": 110.0, "confidence": None}, 0)

@@ -34,6 +34,10 @@ class Inspection(Base):
     source_path: Mapped[str] = mapped_column(String(1024))
     local_path: Mapped[str | None] = mapped_column(String(1024))
 
+    # The stretch of line the tower stands on, from where to where, as it was given with
+    # the request. It is not worked out from anything, and is null when none was given.
+    from_to: Mapped[str | None] = mapped_column(String(255))
+
     # The final inspection document, once the stills have been assigned to the tower.
     result_path: Mapped[str | None] = mapped_column(String(1024))
 
